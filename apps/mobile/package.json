@@ -4,6 +4,7 @@
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
+    "prestart": "node ../web/scripts/copy-assets.mjs",
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",

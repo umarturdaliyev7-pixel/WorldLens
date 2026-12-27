@@ -29,13 +29,22 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm ci
+      # The app reads the borders that this script takes out of node_modules
+      - run: node apps/web/scripts/copy-assets.mjs
       - name: Make the Android project
         working-directory: apps/mobile
         run: npx expo prebuild --platform android --no-install
       - name: Build the APK
         working-directory: apps/mobile/android
         # The two kinds of processors that phones have; emulators are left out to keep the file small.
-        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+        run: |
+          set -o pipefail
+          if ! ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a 2>&1 | tee build.log; then
+            # Shows the reason on the page of the run
+            reason=$(grep -nE -A6 "went wrong|error:|Error:|Unable to resolve" build.log | head -40 | sed "s/%/%25/g" | awk '{printf "%s%%0A", $0}')
+            echo "::error title=The APK was not built::$reason"
+            exit 1
+          fi
       - name: Publish the APK
         env:
           GH_TOKEN: ${{ github.token }}
