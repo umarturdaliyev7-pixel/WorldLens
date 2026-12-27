@@ -88,6 +88,7 @@ const step = async (name, run) => {
   // Shown on the page of the run, long before all phones are done
   if (error && process.env.GITHUB_ACTIONS) console.log(`::error title=Android ${report.android}, ${name}::${error.replace(/\s+/g, " ")}`);
   if (error && !running()) quiet(() => sh(`am start -n ${ID}/.MainActivity`));
+  return !error;
 };
 const page = (path) => sh(`am start -W -a android.intent.action.VIEW -d "worldlens://${path}" ${ID}`);
 
@@ -99,10 +100,12 @@ await step("1-install", async () => {
   if (!/Success/.test(answer)) throw new Error(answer);
   sh(`am start -W -n ${ID}/.MainActivity`);
 });
-await step("2-globe", async () => {
+const opened = await step("2-globe", async () => {
   await find("Search the world", 120);
   return `${await rich(150, 90, "The globe is empty")} colours`;
 });
+// Without the first page everything else would only wait for its time to run out.
+if (!opened && !running()) finish();
 await step("3-turn", async () => {
   const [w, h] = (SIZE ?? "1080x1920").split("x").map(Number);
   for (let i = 0; i < 3; i++) sh(`input swipe ${Math.round(w * 0.75)} ${Math.round(h * 0.35)} ${Math.round(w * 0.25)} ${Math.round(h * 0.4)} 250`);
@@ -239,13 +242,17 @@ await step("14-uzbek", async () => {
   }
   await find("Dunyo bo‘ylab qidirish", 30);
 });
+finish();
 
-const crashes = quiet(() => adb("logcat", "-b", "crash", "-d").toString()).trim();
-const lines = quiet(() => adb("logcat", "-d", "-v", "time").toString()).split("\n");
-report.crash = crashes.includes(ID) ? crashes.slice(-6000) : null;
-report.messages = [...new Set(lines.filter((l) => /[EWF]\/(ReactNativeJS|AndroidRuntime|unknown:ReactNative|EXGL)|CertPath|SSLHandshake/.test(l)).map((l) => l.replace(/^\S+ \S+ /, "").slice(0, 400)))].slice(0, 60);
-if (report.crash && process.env.GITHUB_ACTIONS) console.log(`::error title=Android ${report.android}, crash::${report.crash.slice(0, 1500).replace(/\n/g, "%0A")}`);
-report.ok = !report.crash && report.steps.every((s) => s.ok);
-writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2));
-log(report.ok ? "ALL GOOD" : "PROBLEMS", report.crash ? "\n" + report.crash.slice(0, 1500) : "");
-process.exit(report.ok ? 0 : 1);
+function finish() {
+  const crashes = quiet(() => adb("logcat", "-b", "crash", "-d").toString()).trim();
+  const lines = quiet(() => adb("logcat", "-d", "-v", "time").toString()).split("\n");
+  // From the first line of the last one: it names the reason
+  report.crash = crashes.includes(ID) ? crashes.slice(Math.max(crashes.lastIndexOf("FATAL EXCEPTION"), crashes.lastIndexOf("*** ***"), 0)).slice(0, 6000) : null;
+  report.messages = [...new Set(lines.filter((l) => /[EWF]\/(ReactNativeJS|AndroidRuntime|unknown:ReactNative|EXGL)|CertPath|SSLHandshake/.test(l)).map((l) => l.replace(/^\S+ \S+ /, "").slice(0, 400)))].slice(0, 60);
+  if (report.crash && process.env.GITHUB_ACTIONS) console.log(`::error title=Android ${report.android}, crash::${report.crash.slice(0, 1500).replace(/\n/g, "%0A")}`);
+  report.ok = !report.crash && report.steps.every((s) => s.ok);
+  writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2));
+  log(report.ok ? "ALL GOOD" : "PROBLEMS", report.crash ? "\n" + report.crash.slice(0, 1500) : "");
+  process.exit(report.ok ? 0 : 1);
+}

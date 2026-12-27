@@ -6,7 +6,7 @@ const config: ExpoConfig = {
   extra: { eas: { projectId: process.env.EXPO_PROJECT_ID } },
   name: "WorldLens",
   slug: "worldlens",
-  version: "0.1.3",
+  version: "0.1.4",
   scheme: "worldlens",
   orientation: "default",
   userInterfaceStyle: "automatic",
@@ -14,12 +14,13 @@ const config: ExpoConfig = {
   ios: { bundleIdentifier: "app.worldlens.mobile", supportsTablet: true, config: { usesNonExemptEncryption: false } },
   android: {
     package: "app.worldlens.mobile",
-    versionCode: 4,
+    versionCode: 5,
     adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", monochromeImage: "./assets/adaptive-icon.png", backgroundColor: "#071126" },
   },
   web: { output: "single", bundler: "metro", favicon: "./assets/icon.png" },
   plugins: [
     "./plugins/with-trusted-roots",
+    "./plugins/with-whole-code",
     "expo-router",
     "expo-sqlite",
     "expo-secure-store",
