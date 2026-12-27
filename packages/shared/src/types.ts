@@ -17,6 +17,8 @@ export interface Country {
   name: string;
   /** English name, searchable in every language */
   en: string;
+  /** Its names in the other languages, for the search */
+  also?: string[];
   lat: number;
   lng: number;
   region: Region;
@@ -44,6 +46,8 @@ export interface Place {
   id: string;
   name: string;
   en: string;
+  /** Its names in the other languages, for the search */
+  also?: string[];
   category: Category;
   country: string;
   countryName: string;
@@ -68,6 +72,8 @@ export interface Place {
 export interface City {
   name: string;
   en: string;
+  /** Its names in the other languages, for the search */
+  also?: string[];
   country: string;
   lat: number;
   lng: number;

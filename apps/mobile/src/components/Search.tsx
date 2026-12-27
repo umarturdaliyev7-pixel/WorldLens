@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import { BackHandler, Keyboard, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { formatCoordinates } from "@worldlens/shared/coordinates";
-import { search, selectionKey } from "@worldlens/shared/search";
+import { prepareSearch, search, selectionKey } from "@worldlens/shared/search";
 import type { Place, Selection } from "@worldlens/shared/types";
 import { useCities, useGeo } from "@/lib/catalogue";
 import { useTranslations } from "@/lib/i18n";
@@ -30,6 +30,11 @@ export function Search({ onSelect, label, places, autoFocus, floating }: Props) 
   const [open, setOpen] = useState(Boolean(autoFocus));
   const field = useRef<ComponentRef<typeof TextInput>>(null);
   const words = useDeferredValue(query.trim());
+  // Reading all names takes a weak phone a moment: before the first letter is typed, not after it.
+  useEffect(() => {
+    const later = setTimeout(() => prepareSearch(geo.countries, geo.places, cities), 1500);
+    return () => clearTimeout(later);
+  }, [geo, cities]);
 
   const results = useMemo<Selection[]>(() => {
     if (!words) return places?.suggest.map((place) => ({ kind: "place", place })) ?? [];

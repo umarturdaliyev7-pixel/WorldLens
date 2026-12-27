@@ -3,25 +3,16 @@
  *   Wikidata (CC0)            places, coordinates, multilingual names
  *   Wikimedia Commons         photo URLs plus author + licence for each photo
  *   Wikimedia pageviews (CC0) popularity and month-over-month trend
- *   Natural Earth (PD)        cities and country borders
  *   mledoze/countries (ODbL)  country facts
  * Nothing here is typed in by hand except the list of Wikipedia titles in CURATED.
+ * The cities have their own script, build-cities.mjs.
  * Responses are cached in node_modules/.cache/worldlens; pass --fresh to refetch.
  */
-import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { chunk, entities, get, LOCALES, names, pool, qid, qs, root, round, sparql, write } from "./open-data.mjs";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(join(root, "apps/web/package.json"));
-const CACHE = join(root, "node_modules/.cache/worldlens");
-const fresh = process.argv.includes("--fresh");
-mkdirSync(CACHE, { recursive: true });
-
-const LOCALES = ["en", "uz", "ru", "es", "fr", "de", "ar", "zh", "ja"];
-const WIKIS = LOCALES.map((l) => `${l}wiki`);
 const PER_COUNTRY = 4;
 
 const CURATED = {
@@ -34,43 +25,6 @@ const CURATED = {
   beach: ["Copacabana, Rio de Janeiro", "Bondi Beach", "Waikiki", "Whitehaven Beach", "Navagio Beach", "Maya Bay", "Boracay", "Anse Source d'Argent", "Praia da Marinha", "Varadero", "Reynisfjara", "Miami Beach, Florida"],
 };
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function get(url, { optional = false } = {}) {
-  const file = join(CACHE, createHash("sha1").update(url).digest("hex") + ".json");
-  if (!fresh && existsSync(file)) return JSON.parse(readFileSync(file, "utf8"));
-  for (let attempt = 0; ; attempt++) {
-    let status = "network";
-    try {
-      const res = await fetch(url, { headers: { "User-Agent": "WorldLensDataBuild/1.0", Accept: "application/json" }, signal: AbortSignal.timeout(60000) });
-      status = res.status;
-      if (res.ok) {
-        const json = await res.json();
-        writeFileSync(file, JSON.stringify(json));
-        return json;
-      }
-      if (res.status === 404 && optional) {
-        writeFileSync(file, "null");
-        return null;
-      }
-      if (res.status === 429) await sleep(Number(res.headers.get("retry-after") || 5) * 1000);
-    } catch (e) {
-      status = e.message;
-    }
-    if (attempt >= 4) throw new Error(`${status} ${url.slice(0, 200)}`);
-    await sleep(800 * 2 ** attempt);
-  }
-}
-const qs = (o) => new URLSearchParams(o).toString();
-const chunk = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
-async function pool(items, n, fn) {
-  const out = new Array(items.length);
-  let next = 0;
-  await Promise.all(Array.from({ length: n }, async () => { while (next < items.length) { const i = next++; out[i] = await fn(items[i], i); } }));
-  return out;
-}
-const sparql = async (q) => (await get("https://query.wikidata.org/sparql?" + qs({ format: "json", query: q }))).results.bindings;
-const qid = (uri) => uri.split("/").pop();
-const round = (n) => Math.round(n * 1e4) / 1e4;
 const strip = (html = "") => html.replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;/g, "'").replace(/&quot;/g, '"').replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ").trim();
 /** Edited photos name the original file first, and some names come twice or with a "User:" prefix. */
 const credit = (by) =>
@@ -85,10 +39,6 @@ const credit = (by) =>
     .trim()
     .slice(0, 80);
 
-async function entities(params) {
-  return (await get("https://www.wikidata.org/w/api.php?" + qs({ action: "wbgetentities", format: "json", languages: LOCALES.join("|"), sitefilter: WIKIS.join("|"), ...params }))).entities;
-}
-const names = (e) => Object.fromEntries(LOCALES.flatMap((l) => (e.labels?.[l] ? [[l, e.labels[l].value]] : [])));
 const wikiTitles = (e) => Object.fromEntries(LOCALES.flatMap((l) => (e.sitelinks?.[`${l}wiki`] ? [[l, e.sitelinks[`${l}wiki`].title]] : [])));
 
 // Readers over the last 30 days against the 30 days before that.
@@ -115,9 +65,12 @@ async function views(titles) {
 }
 
 // ---------- Countries ----------
+/** "USA", "AQSH", "UK": what people type for a long name */
+const shortNames = (c) => [...new Set([c.cca3, ...short.map((d) => d.of(c.cca2))])].filter((n) => !Object.values(display).some((d) => d.of(c.cca2) === n));
 const wc = require("world-countries").filter((c) => c.ccn3 && c.cca2);
 const countryQ = new Map((await sparql("SELECT ?i ?c WHERE { ?i wdt:P297 ?c . FILTER NOT EXISTS { ?i wdt:P576 [] } }")).map((b) => [b.c.value, qid(b.i.value)]));
 const countryEntities = Object.assign({}, ...(await pool(chunk(wc.map((c) => countryQ.get(c.cca2)).filter(Boolean), 50), 3, (ids) => entities({ ids: ids.join("|"), props: "sitelinks" }))));
+const short = LOCALES.map((l) => new Intl.DisplayNames([l], { type: "region", style: "short" }));
 const display = Object.fromEntries(LOCALES.map((l) => [l, new Intl.DisplayNames([l], { type: "region" })]));
 const countryViews = await views(wc.map((c) => countryEntities[countryQ.get(c.cca2)]?.sitelinks?.enwiki?.title).filter(Boolean));
 const countries = wc.map((c) => {
@@ -125,6 +78,7 @@ const countries = wc.map((c) => {
   const wiki = e ? wikiTitles(e) : {};
   return {
     id: c.cca2, n3: c.ccn3, names: Object.fromEntries(LOCALES.map((l) => [l, display[l].of(c.cca2)])),
+    short: shortNames(c),
     lat: c.latlng[0], lng: c.latlng[1], region: c.region, area: c.area, currency: Object.keys(c.currencies ?? {})[0] ?? null,
     languages: Object.keys(c.languages ?? {}), wiki, views: countryViews.get(wiki.en)?.[0] ?? 0,
   };
@@ -195,17 +149,6 @@ for (const p of places) {
 places.sort((a, b) => b.views - a.views);
 console.log("places", places.length, "countries covered", new Set(places.map((p) => p.country)).size);
 
-// ---------- Cities ----------
-const ne = await get("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_populated_places.geojson");
-const cities = ne.features.map(({ properties: p, geometry: g }) => {
-  const cap = p.FEATURECLA === "Admin-0 capital" ? 1 : 0;
-  const local = cap || p.POP_MAX > 300000 ? Object.fromEntries(LOCALES.filter((l) => l !== "en" && l !== "uz").flatMap((l) => (p[`NAME_${l.toUpperCase()}`] ? [[l, p[`NAME_${l.toUpperCase()}`]]] : []))) : 0;
-  return [p.NAME_EN || p.NAME, p.ISO_A2 === "-99" ? "" : p.ISO_A2, round(g.coordinates[1]), round(g.coordinates[0]), Math.max(0, p.POP_MAX), cap, local];
-}).sort((a, b) => b[4] - a[4]);
-console.log("cities", cities.length);
-
-const write = (path, data) => { const f = join(root, "apps/web", path); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, JSON.stringify(data)); console.log(path, Math.round(JSON.stringify(data).length / 1024) + " KB"); };
 write("src/data/meta.json", { from: day(30), to: day(1) });
 write("src/data/countries.json", countries.sort((a, b) => b.views - a.views));
 write("src/data/places.json", places);
-write("public/data/cities.json", cities);

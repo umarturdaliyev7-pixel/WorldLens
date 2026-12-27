@@ -2,16 +2,13 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useDeferredValue, useMemo, useState } from "react";
 import { PlaceCard } from "@/components/home/PlaceCard";
-import { pathLength } from "@/lib/route";
-import { matchRank, normalize } from "@/lib/search";
+import { normalize, placesLike } from "@/lib/search";
 import { CATEGORIES, REGIONS, type Place } from "@/lib/types";
 import { useGeo } from "@/lib/use-geo";
 import { useTyped } from "@/lib/use-typed";
 
 const PAGE = 24;
 const SORTS = ["Popular", "Rating", "Name"] as const;
-/** A place this many kilometres from a city belongs to its search results */
-const NEAR_CITY = 40;
 
 export function DestinationBrowser({ first, total }: { first: Place[]; total: number }) {
   const t = useTranslations();
@@ -33,13 +30,13 @@ export function DestinationBrowser({ first, total }: { first: Place[]; total: nu
   const found = useMemo(() => {
     if (!geo) return null;
     const regions = new Map(geo.countries.map((c) => [c.id, c.region as string]));
-    const near = query.length > 2 ? (cities ?? []).filter((c) => [c.name, c.en].some((n) => normalize(n).startsWith(query))) : [];
+    const like = placesLike(query, geo, cities ?? []);
     const list = geo.places.filter(
       (p) =>
         (category === "all" || p.category === category) &&
         (region === "all" || regions.get(p.country) === region) &&
         (!pano || p.pano) &&
-        (!query || [p.name, p.en, p.countryName].some((n) => matchRank(n, query) !== null) || near.some((c) => Math.abs(c.lat - p.lat) < 0.5 && pathLength([c, p]) < NEAR_CITY)),
+        (!like || like.has(p.id)),
     );
     // The catalogue itself is in order of readers
     if (sort === "Rating") return list.sort((a, b) => (b.rating?.average ?? 0) - (a.rating?.average ?? 0) || (b.rating?.count ?? 0) - (a.rating?.count ?? 0));

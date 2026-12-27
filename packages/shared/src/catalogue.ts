@@ -81,12 +81,17 @@ export function mergeCatalogue(starting: RawPlace[], rows: CatalogueRow[] | null
 export const CATALOGUE_FIELDS =
   "wikidata_id,slug,category_id,country_id,names,descriptions,wiki,latitude,longitude,is_unesco,is_featured,popularity,trend,has_panorama,rating_avg,rating_count,destination_images(url,width,height,author,license,source_url,sort_order)";
 
-export type RawCountry = Omit<Country, "name" | "en" | "wiki"> & { names: Localized; wiki: Localized };
+export type RawCountry = Omit<Country, "name" | "en" | "wiki" | "also"> & { names: Localized; wiki: Localized; /** "USA", "AQSH" */ short: string[] };
 
 const pick = (names: Localized, locale: string) => names[locale] ?? names.en;
+/** The names that are not on the screen, each once */
+const others = (names: Localized, locale: string) => {
+  const also = [...new Set(Object.values(names))].filter((n) => n !== names.en && n !== names[locale]);
+  return also.length ? { also } : {};
+};
 const wikiRef = (wiki: Localized, locale: string): WikiRef | null => (wiki[locale] ? { lang: locale, title: wiki[locale] } : wiki.en ? { lang: "en", title: wiki.en } : null);
 
-export const countriesIn = (countries: RawCountry[], locale: string): Country[] => countries.map(({ names, wiki, ...c }) => ({ ...c, name: pick(names, locale), en: names.en, wiki: wikiRef(wiki, locale) }));
+export const countriesIn = (countries: RawCountry[], locale: string): Country[] => countries.map(({ names, wiki, short, ...c }) => ({ ...c, name: pick(names, locale), en: names.en, also: [...(others(names, locale).also ?? []), ...short], wiki: wikiRef(wiki, locale) }));
 
 /** Places in one language, with the names of their countries. */
 export function placesIn(places: RawPlace[], countries: Country[], locale: string): Place[] {
@@ -95,6 +100,7 @@ export function placesIn(places: RawPlace[], countries: Country[], locale: strin
     ...p,
     name: pick(names, locale),
     en: names.en,
+    ...others(names, locale),
     wiki: wikiRef(wiki, locale),
     countryName: countryNames.get(p.country) ?? p.country,
     ...(about && pick(about, locale) && { about: pick(about, locale) }),
@@ -103,4 +109,4 @@ export function placesIn(places: RawPlace[], countries: Country[], locale: strin
 
 export type CityRow = [name: string, country: string, lat: number, lng: number, population: number, capital: 0 | 1, local: Localized | 0];
 export const citiesIn = (rows: CityRow[], locale: string): City[] =>
-  rows.map(([en, country, lat, lng, population, capital, local]) => ({ en, name: (local && local[locale]) || en, country, lat, lng, population, capital: capital === 1 }));
+  rows.map(([en, country, lat, lng, population, capital, local]) => ({ en, name: (local && local[locale]) || en, ...(local && others({ ...local, en }, locale)), country, lat, lng, population, capital: capital === 1 }));

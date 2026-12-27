@@ -4,8 +4,9 @@ import { describe, expect, it } from "vitest";
 import cities from "../../public/data/cities.json";
 import countries from "../data/countries.json";
 import places from "../data/places.json";
+import { citiesIn, countriesIn, placesIn, type CityRow, type RawCountry, type RawPlace } from "./catalogue";
 import { parseCoordinates } from "./coordinates";
-import { matchRank, normalize, search } from "./search";
+import { matchRank, normalize, placesLike, search } from "./search";
 import type { City, GeoData } from "./types";
 
 describe("parseCoordinates", () => {
@@ -40,6 +41,32 @@ describe("search", () => {
   it("puts exact matches first, then bigger cities", () => expect(names("paris", [city("Parisville", 9), city("Paris", 1), city("Paris", 5)])).toEqual(["Paris", "Paris", "Parisville"]));
   it("offers only the point for coordinates", () => expect(names("10, 20")).toEqual(["point"]));
   it("ranks word starts above matches inside a word", () => expect(matchRank("Eiffel Tower", "tower")).toBeLessThan(matchRank("Watchtower", "tower")!));
+});
+
+describe("search as people type it", () => {
+  const inUzbek = countriesIn(countries as unknown as RawCountry[], "uz");
+  const geo: GeoData = { countries: inUzbek, places: placesIn(places as unknown as RawPlace[], inUzbek, "uz") };
+  const towns = citiesIn(cities as unknown as CityRow[], "uz");
+  const first = (q: string) => {
+    const s = search(q, geo, towns)[0];
+    return s?.kind === "country" ? s.country.id : s?.kind === "place" ? s.place.en : s?.kind === "city" ? s.city.en : undefined;
+  };
+  it.each([
+    ["Samarqand", "Samarkand"], ["samarkand", "Samarkand"], ["Самарканд", "Samarkand"], ["Toshkent", "Tashkent"], ["Farg'ona", "Fergana"], ["Fargona", "Fergana"], ["Farg‘ona", "Fergana"],
+    ["Buxoro", "Bukhara"], ["Qo'qon", "Kokand"], ["Marg'ilon", "Margilan"], ["Moskva", "Moscow"], ["Parij", "Paris"], ["Nyu-York", "New York City"], ["Pekin", "Beijing"], ["AQSH", "US"], ["Узбекистан", "UZ"], ["germany", "DE"],
+  ])("finds %s", (typed, found) => expect(first(typed)).toBe(found));
+  it.each([["Buhoro", "Bukhara"], ["istambul", "Istanbul"], ["Eyfel", "Eiffel Tower"], ["Samarcand", "Samarkand"]])("forgives the spelling of %s", (typed, found) => expect(first(typed)).toBe(found));
+  it("finds nothing for nonsense", () => expect(first("zzzzqq")).toBeUndefined());
+  it("finds the places in a country and near a city, in any language", () => {
+    const names = (q: string) => {
+      const like = placesLike(q, geo, towns)!;
+      return geo.places.filter((p) => like.has(p.id)).map((p) => p.en);
+    };
+    expect(placesLike(" ", geo, towns)).toBeNull();
+    for (const q of ["Samarqand", "Самарканд", "O'zbekiston", "uzbekistan"]) expect(names(q)).toContain("Registan");
+    expect(names("Parij")).toContain("Eiffel Tower");
+    expect(names("Samarqand")).not.toContain("Eiffel Tower");
+  });
 });
 
 describe("geodata snapshot", () => {

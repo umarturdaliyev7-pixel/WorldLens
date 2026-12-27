@@ -106,7 +106,7 @@ const tests = {
   async "places"() {
     const p = await open("/places");
     await see(p, "Popular countries");
-    await field(p, "Name or country").fill("uzbekistan");
+    await field(p, "Name, city or country").fill("uzbekistan");
     await see(p, "Registan");
     await shot(p, "found");
     await button(p, "Clear filters").click();
@@ -114,8 +114,22 @@ const tests = {
     await button(p, "Oceania").click();
     await see(p, "Australia");
     ok(!(await p.getByText("Popular countries").filter({ visible: true }).count()), "the shelves stay while a filter is on");
-    await field(p, "Name or country").fill("qqqq");
+    await field(p, "Name, city or country").fill("qqqq");
     await see(p, /No places match|Nothing|No place/);
+  },
+  async "uzbek"() {
+    const p = await open("/", { locale: "uz" });
+    for (const [typed, found] of [["Samarqand", "Samarqand"], ["Toshkent", "Toshkent"], ["Parij", "Parij"], ["buhoro", "Buxoro"], ["Самарканд", "Samarqand"], ["AQSH", "Amerika"]]) {
+      await field(p, "Dunyo bo‘ylab qidirish").fill(typed);
+      await button(p, new RegExp(found)).click(); // a flag may stand before the name
+      await p.getByRole("heading", { name: new RegExp(found) }).filter({ visible: true }).first().waitFor();
+      if (typed === "Samarqand") await shot(p, "uzbek-city");
+      await button(p, "Ma’lumotni yopish").click();
+    }
+    await tab(p, "Manzillar");
+    await field(p, "Nomi, shahri yoki davlati").fill("Samarqand");
+    await see(p, /^Registon/);
+    await shot(p, "uzbek-places");
   },
   async "account"() {
     const p = await open("/login");

@@ -1,13 +1,13 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { FlatList, Pressable, ScrollView, Switch, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { matchRank, normalize } from "@worldlens/shared/search";
+import { normalize, placesLike } from "@worldlens/shared/search";
 import { CATEGORIES, REGIONS, type Place } from "@worldlens/shared/types";
 import { PlaceCard } from "@/components/PlaceCard";
 import { SelectSheet } from "@/components/SelectField";
 import { Button, Field, flagOf, H, T } from "@/components/ui";
 import { Icon } from "@/components/icons";
-import { readershipPeriod, useGeo } from "@/lib/catalogue";
+import { readershipPeriod, useCities, useGeo } from "@/lib/catalogue";
 import { useFormat } from "@/lib/format";
 import { useTranslations } from "@/lib/i18n";
 import { showOnGlobe } from "@/lib/selection";
@@ -42,6 +42,7 @@ export default function PlacesScreen() {
   const { width } = useWindowDimensions();
   const columns = width >= 1000 ? 5 : width >= 700 ? 4 : width >= 520 ? 3 : 2;
   const geo = useGeo();
+  const cities = useCities();
   const [name, setName] = useState("");
   const [category, setCategory] = useState<string>("all");
   const [region, setRegion] = useState("all");
@@ -51,15 +52,17 @@ export default function PlacesScreen() {
   const filtered = query !== "" || category !== "all" || region !== "all" || pano;
 
   const found = useMemo(
-    () =>
-      geo.places.filter(
+    () => {
+      const like = placesLike(query, geo, cities);
+      return geo.places.filter(
         (p) =>
           (category === "all" || p.category === category) &&
           (region === "all" || geo.country(p.country)?.region === region) &&
           (!pano || p.pano) &&
-          (!query || [p.name, p.en, p.countryName].some((n) => matchRank(n, query) !== null)),
-      ),
-    [geo, category, region, pano, query],
+          (!like || like.has(p.id)),
+      );
+    },
+    [geo, cities, category, region, pano, query],
   );
   const shelves = useMemo(
     () => ({

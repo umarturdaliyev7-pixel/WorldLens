@@ -85,6 +85,8 @@ const step = async (name, run) => {
   quiet(() => picture(name));
   report.steps.push({ name, ok: !error, seconds: Math.round((Date.now() - start) / 1000), detail, error });
   log(error ? "FAILED" : "ok", name, detail ?? "", error ?? "");
+  // Shown on the page of the run, long before all phones are done
+  if (error && process.env.GITHUB_ACTIONS) console.log(`::error title=Android ${report.android}, ${name}::${error.replace(/\s+/g, " ")}`);
   if (error && !running()) quiet(() => sh(`am start -n ${ID}/.MainActivity`));
 };
 const page = (path) => sh(`am start -W -a android.intent.action.VIEW -d "worldlens://${path}" ${ID}`);
@@ -203,11 +205,46 @@ await step("13-again", async () => {
   await find("Search the world", 90);
   return `${start} ms, memory ${Math.round(Number(quiet(() => sh(`dumpsys meminfo ${ID}`)).match(/TOTAL(?: PSS)?:?\s+(\d+)/)?.[1] ?? 0) / 1024)} MB`;
 });
+// The whole way once more in Uzbek, as most of the first users have it
+await step("14-uzbek", async () => {
+  page("settings");
+  await tap("Language", 40);
+  await tap(/^O.zbek/, 20);
+  await wait(2);
+  sh(`am force-stop ${ID}`);
+  sh(`am start -W -n ${ID}/.MainActivity`);
+  await tap("Dunyo bo‘ylab qidirish", 90);
+  type("Registon");
+  await tap(/^Registon/, 30, "TextView");
+  await find("Men bu yerda bo‘lganman", 60);
+  await wait(4);
+  picture("14-uzbek-place");
+  sh("input keyevent 4");
+  // A city by its Uzbek name, in the search of the map and on the page of the places
+  await tap("Dunyo bo‘ylab qidirish", 30);
+  type("Samarqand");
+  await tap("Samarqand", 30, "TextView");
+  await find("Ko‘proq ma’lumot ko‘rsatish", 30);
+  sh("input keyevent 4");
+  await tap("Manzillar", 30);
+  await tap("Nomi, shahri yoki davlati", 30, "EditText");
+  type("Samarqand");
+  sh("input keyevent 4"); // the keyboard
+  await find(/^Registon/, 30);
+  picture("14-uzbek-places");
+  for (const name of ["Manzillar", /^(Sayohatlar|Mening sayohatlarim)/, "Yordamchi", /^Akkaunt/, "Globus"]) {
+    await tap(name, 30);
+    await wait(2);
+    if (!running()) throw new Error(`The app closed on ${name}`);
+  }
+  await find("Dunyo bo‘ylab qidirish", 30);
+});
 
 const crashes = quiet(() => adb("logcat", "-b", "crash", "-d").toString()).trim();
 const lines = quiet(() => adb("logcat", "-d", "-v", "time").toString()).split("\n");
 report.crash = crashes.includes(ID) ? crashes.slice(-6000) : null;
 report.messages = [...new Set(lines.filter((l) => /[EWF]\/(ReactNativeJS|AndroidRuntime|unknown:ReactNative|EXGL)|CertPath|SSLHandshake/.test(l)).map((l) => l.replace(/^\S+ \S+ /, "").slice(0, 400)))].slice(0, 60);
+if (report.crash && process.env.GITHUB_ACTIONS) console.log(`::error title=Android ${report.android}, crash::${report.crash.slice(0, 1500).replace(/\n/g, "%0A")}`);
 report.ok = !report.crash && report.steps.every((s) => s.ok);
 writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2));
 log(report.ok ? "ALL GOOD" : "PROBLEMS", report.crash ? "\n" + report.crash.slice(0, 1500) : "");
