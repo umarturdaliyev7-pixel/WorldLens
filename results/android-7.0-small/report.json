@@ -1,0 +1,208 @@
+{
+  "android": "7.0",
+  "api": 24,
+  "processors": "x86_64,x86",
+  "screen": "480x854",
+  "density": "240",
+  "steps": [
+    {
+      "name": "1-install",
+      "ok": true,
+      "seconds": 6,
+      "error": null
+    },
+    {
+      "name": "2-globe",
+      "ok": false,
+      "seconds": 122,
+      "error": "Search the world is not on the screen. There is: Welcome | Wallpapers, widgets, & settings | Touch & hold background to customize | GOT IT | Email | Gallery | Search | Home screen 1 of 1, Settings | Phone | Messaging | Apps | WebView Browser Tester"
+    },
+    {
+      "name": "3-turn",
+      "ok": false,
+      "seconds": 62,
+      "error": "The turned globe is empty: only 42 colours on the screen"
+    },
+    {
+      "name": "3-speed",
+      "ok": true,
+      "seconds": 8,
+      "detail": "0 frames a second (a virtual phone draws without a graphics chip)",
+      "error": null
+    },
+    {
+      "name": "4-place",
+      "ok": false,
+      "seconds": 40,
+      "error": "Search the world is not on the screen. There is: Welcome | Wallpapers, widgets, & settings | Touch & hold background to customize | GOT IT | Email | Gallery | Search | Home screen 1 of 1, Settings | Phone | Messaging | Apps | WebView Browser Tester"
+    },
+    {
+      "name": "5-panorama",
+      "ok": false,
+      "seconds": 42,
+      "error": "360° view is not on the screen. There is: Welcome | Wallpapers, widgets, & settings | Touch & hold background to customize | GOT IT | Email | Gallery | Search | Home screen 1 of 1, Settings | Phone | Messaging | Apps | WebView Browser Tester"
+    },
+    {
+      "name": "6-back",
+      "ok": false,
+      "seconds": 32,
+      "error": "I’ve been here is not on the screen. There is: Welcome | Wallpapers, widgets, & settings | Touch & hold background to customize | GOT IT | Email | Gallery | Search | Home screen 1 of 1, Settings | Phone | Messaging | Apps | WebView Browser Tester"
+    },
+    {
+      "name": "7-places",
+      "ok": false,
+      "seconds": 41,
+      "error": "Destinations is not on the screen. There is: Welcome | Wallpapers, widgets, & settings | Touch & hold background to customize | GOT IT | Email | Gallery | Search | Home screen 1 of 1, Settings | Phone | Messaging | Apps | WebView Browser Tester"
+    },
+    {
+      "name": "8-trips",
+      "ok": false,
+      "seconds": 42,
+      "error": "/^(My trips|Trips)/ is not on the screen. There is: Welcome | Wallpapers, widgets, & settings | Touch & hold background to customize | GOT IT | Email | Gallery | Search | Home screen 1 of 1, Settings | Phone | Messaging | Apps | WebView Browser Tester"
+    },
+    {
+      "name": "9-assistant",
+      "ok": false,
+      "seconds": 42,
+      "error": "Assistant is not on the screen. There is: Welcome | Wallpapers, widgets, & settings | Touch & hold background to customize | GOT IT | Email | Gallery | Search | Home screen 1 of 1, Settings | Phone | Messaging | Apps | WebView Browser Tester"
+    },
+    {
+      "name": "10-login",
+      "ok": false,
+      "seconds": 42,
+      "error": "Email or username is not on the screen. There is: Welcome | Wallpapers, widgets, & settings | Touch & hold background to customize | GOT IT | Email | Gallery | Search | Home screen 1 of 1, Settings | Phone | Messaging | Apps | WebView Browser Tester"
+    },
+    {
+      "name": "11-settings",
+      "ok": true,
+      "seconds": 6,
+      "error": null
+    },
+    {
+      "name": "11-pro",
+      "ok": true,
+      "seconds": 15,
+      "error": null
+    },
+    {
+      "name": "11-about",
+      "ok": false,
+      "seconds": 240,
+      "error": "spawnSync adb ETIMEDOUT"
+    },
+    {
+      "name": "11-register",
+      "ok": false,
+      "seconds": 45,
+      "error": "The app closed"
+    },
+    {
+      "name": "12-sideways",
+      "ok": false,
+      "seconds": 51,
+      "error": "Search the world is not on the screen. There is: Welcome | Wallpapers, widgets, & settings | Touch & hold background to customize | GOT IT | Email | Gallery | Search | Home screen 1 of 1, Settings | Phone | Messaging | Apps | WebView Browser Tester"
+    },
+    {
+      "name": "12-left",
+      "ok": false,
+      "seconds": 57,
+      "error": "Search the world is not on the screen. There is: Welcome | Wallpapers, widgets, & settings | Touch & hold background to customize | GOT IT | Email | Gallery | Search | Home screen 1 of 1, Settings | Phone | Messaging | Apps | WebView Browser Tester"
+    },
+    {
+      "name": "13-at-once",
+      "ok": false,
+      "seconds": 240,
+      "error": "spawnSync adb ETIMEDOUT"
+    },
+    {
+      "name": "13-again",
+      "ok": false,
+      "seconds": 92,
+      "error": "Search the world is not on the screen. There is: Welcome | Wallpapers, widgets, & settings | Touch & hold background to customize | GOT IT | Email | Gallery | Search | Home screen 1 of 1, Settings | Phone | Messaging | Apps | WebView Browser Tester"
+    },
+    {
+      "name": "14-uzbek",
+      "ok": false,
+      "seconds": 42,
+      "error": "Language is not on the screen. There is: Welcome | Wallpapers, widgets, & settings | Touch & hold background to customize | GOT IT | Email | Gallery | Search | Home screen 1 of 1, Settings | Phone | Messaging | Apps | WebView Browser Tester"
+    }
+  ],
+  "notes": [
+    "WorldLens has stopped",
+    "WorldLens has stopped",
+    "WorldLens keeps stopping",
+    "WorldLens keeps stopping",
+    "WorldLens keeps stopping",
+    "WorldLens keeps stopping",
+    "WorldLens keeps stopping",
+    "WorldLens keeps stopping",
+    "WorldLens has stopped",
+    "WorldLens keeps stopping",
+    "WorldLens has stopped",
+    "WorldLens has stopped"
+  ],
+  "crash": ".doFrameGuarded(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:143)\n12-27 12:55:48.267  7179  7179 E AndroidRuntime: \tat mi1.doFrame(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:1)\n12-27 12:55:48.267  7179  7179 E AndroidRuntime: \tat t7.doFrame(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:53)\n12-27 12:55:48.267  7179  7179 E AndroidRuntime: \tat android.view.Choreographer$CallbackRecord.run(Choreographer.java:869)\n12-27 12:55:48.267  7179  7179 E AndroidRuntime: \tat android.view.Choreographer.doCallbacks(Choreographer.java:683)\n12-27 12:55:48.267  7179  7179 E AndroidRuntime: \tat android.view.Choreographer.doFrame(Choreographer.java:616)\n12-27 12:55:48.267  7179  7179 E AndroidRuntime: \tat android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:857)\n12-27 12:55:48.267  7179  7179 E AndroidRuntime: \tat android.os.Handler.handleCallback(Handler.java:751)\n12-27 12:55:48.267  7179  7179 E AndroidRuntime: \tat android.os.Handler.dispatchMessage(Handler.java:95)\n12-27 12:55:48.267  7179  7179 E AndroidRuntime: \tat android.os.Looper.loop(Looper.java:154)\n12-27 12:55:48.267  7179  7179 E AndroidRuntime: \tat android.app.ActivityThread.main(ActivityThread.java:6077)\n12-27 12:55:48.267  7179  7179 E AndroidRuntime: \tat java.lang.reflect.Method.invoke(Native Method)\n12-27 12:55:48.267  7179  7179 E AndroidRuntime: \tat com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:866)\n12-27 12:55:48.267  7179  7179 E AndroidRuntime: \tat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:756)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: FATAL EXCEPTION: main\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: Process: app.worldlens.mobile, PID: 7794\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: java.lang.IllegalStateException: Didn't find a correct constructor for class bf1\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat n51.h(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:15)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat p41.invoke(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:104)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat expo.modules.kotlin.views.SimpleViewManagerWrapper.createViewInstance(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:29)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat com.facebook.react.uimanager.ViewManager.createViewInstance(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:50)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat com.facebook.react.uimanager.ViewManager.createView(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:1)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat com.facebook.react.fabric.mounting.SurfaceMountingManager.createViewUnsafe(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:128)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat com.facebook.react.fabric.mounting.SurfaceMountingManager.createView$ReactAndroid(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:27)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat com.facebook.react.fabric.mounting.mountitems.IntBufferBatchMountItem.execute(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:540)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat com.facebook.react.fabric.mounting.MountItemDispatcher.executeOrEnqueue(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:58)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat com.facebook.react.fabric.mounting.MountItemDispatcher.dispatchMountItems$lambda$7$lambda$6(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:51)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat com.facebook.react.fabric.mounting.MountItemDispatcher.dispatchMountItems(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:174)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat com.facebook.react.fabric.mounting.MountItemDispatcher.tryDispatchMountItems(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:10)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat com.facebook.react.fabric.FabricUIManager$DispatchUIFrameCallback.doFrameGuarded(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:143)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat mi1.doFrame(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:1)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat t7.doFrame(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:53)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat android.view.Choreographer$CallbackRecord.run(Choreographer.java:869)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat android.view.Choreographer.doCallbacks(Choreographer.java:683)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat android.view.Choreographer.doFrame(Choreographer.java:616)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:857)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat android.os.Handler.handleCallback(Handler.java:751)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat android.os.Handler.dispatchMessage(Handler.java:95)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat android.os.Looper.loop(Looper.java:154)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat android.app.ActivityThread.main(ActivityThread.java:6077)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat java.lang.reflect.Method.invoke(Native Method)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:866)\n12-27 12:57:19.633  7794  7794 E AndroidRuntime: \tat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:756)",
+  "messages": [
+    "E/AndroidRuntime( 2772): FATAL EXCEPTION: main",
+    "E/AndroidRuntime( 2772): Process: app.worldlens.mobile, PID: 2772",
+    "E/AndroidRuntime( 2772): java.lang.IllegalStateException: Didn't find a correct constructor for class bf1",
+    "E/AndroidRuntime( 2772): \tat n51.h(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:15)",
+    "E/AndroidRuntime( 2772): \tat p41.invoke(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:104)",
+    "E/AndroidRuntime( 2772): \tat expo.modules.kotlin.views.SimpleViewManagerWrapper.createViewInstance(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:29)",
+    "E/AndroidRuntime( 2772): \tat com.facebook.react.uimanager.ViewManager.createViewInstance(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:50)",
+    "E/AndroidRuntime( 2772): \tat com.facebook.react.uimanager.ViewManager.createView(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:1)",
+    "E/AndroidRuntime( 2772): \tat com.facebook.react.fabric.mounting.SurfaceMountingManager.createViewUnsafe(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:128)",
+    "E/AndroidRuntime( 2772): \tat com.facebook.react.fabric.mounting.SurfaceMountingManager.createView$ReactAndroid(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:27)",
+    "E/AndroidRuntime( 2772): \tat com.facebook.react.fabric.mounting.mountitems.IntBufferBatchMountItem.execute(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:540)",
+    "E/AndroidRuntime( 2772): \tat com.facebook.react.fabric.mounting.MountItemDispatcher.executeOrEnqueue(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:58)",
+    "E/AndroidRuntime( 2772): \tat com.facebook.react.fabric.mounting.MountItemDispatcher.dispatchMountItems$lambda$7$lambda$6(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:51)",
+    "E/AndroidRuntime( 2772): \tat com.facebook.react.fabric.mounting.MountItemDispatcher.dispatchMountItems(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:174)",
+    "E/AndroidRuntime( 2772): \tat com.facebook.react.fabric.mounting.MountItemDispatcher.tryDispatchMountItems(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:10)",
+    "E/AndroidRuntime( 2772): \tat com.facebook.react.fabric.FabricUIManager$DispatchUIFrameCallback.doFrameGuarded(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:143)",
+    "E/AndroidRuntime( 2772): \tat mi1.doFrame(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:1)",
+    "E/AndroidRuntime( 2772): \tat t7.doFrame(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:53)",
+    "E/AndroidRuntime( 2772): \tat android.view.Choreographer$CallbackRecord.run(Choreographer.java:869)",
+    "E/AndroidRuntime( 2772): \tat android.view.Choreographer.doCallbacks(Choreographer.java:683)",
+    "E/AndroidRuntime( 2772): \tat android.view.Choreographer.doFrame(Choreographer.java:616)",
+    "E/AndroidRuntime( 2772): \tat android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:857)",
+    "E/AndroidRuntime( 2772): \tat android.os.Handler.handleCallback(Handler.java:751)",
+    "E/AndroidRuntime( 2772): \tat android.os.Handler.dispatchMessage(Handler.java:95)",
+    "E/AndroidRuntime( 2772): \tat android.os.Looper.loop(Looper.java:154)",
+    "E/AndroidRuntime( 2772): \tat android.app.ActivityThread.main(ActivityThread.java:6077)",
+    "E/AndroidRuntime( 2772): \tat java.lang.reflect.Method.invoke(Native Method)",
+    "E/AndroidRuntime( 2772): \tat com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:866)",
+    "E/AndroidRuntime( 2772): \tat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:756)",
+    "E/AndroidRuntime( 3729): FATAL EXCEPTION: main",
+    "E/AndroidRuntime( 3729): Process: app.worldlens.mobile, PID: 3729",
+    "E/AndroidRuntime( 3729): java.lang.IllegalStateException: Didn't find a correct constructor for class bf1",
+    "E/AndroidRuntime( 3729): \tat n51.h(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:15)",
+    "E/AndroidRuntime( 3729): \tat p41.invoke(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:104)",
+    "E/AndroidRuntime( 3729): \tat expo.modules.kotlin.views.SimpleViewManagerWrapper.createViewInstance(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:29)",
+    "E/AndroidRuntime( 3729): \tat com.facebook.react.uimanager.ViewManager.createViewInstance(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:50)",
+    "E/AndroidRuntime( 3729): \tat com.facebook.react.uimanager.ViewManager.createView(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:1)",
+    "E/AndroidRuntime( 3729): \tat com.facebook.react.fabric.mounting.SurfaceMountingManager.createViewUnsafe(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:128)",
+    "E/AndroidRuntime( 3729): \tat com.facebook.react.fabric.mounting.SurfaceMountingManager.createView$ReactAndroid(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:27)",
+    "E/AndroidRuntime( 3729): \tat com.facebook.react.fabric.mounting.mountitems.IntBufferBatchMountItem.execute(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:540)",
+    "E/AndroidRuntime( 3729): \tat com.facebook.react.fabric.mounting.MountItemDispatcher.executeOrEnqueue(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:58)",
+    "E/AndroidRuntime( 3729): \tat com.facebook.react.fabric.mounting.MountItemDispatcher.dispatchMountItems$lambda$7$lambda$6(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:51)",
+    "E/AndroidRuntime( 3729): \tat com.facebook.react.fabric.mounting.MountItemDispatcher.dispatchMountItems(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:174)",
+    "E/AndroidRuntime( 3729): \tat com.facebook.react.fabric.mounting.MountItemDispatcher.tryDispatchMountItems(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:10)",
+    "E/AndroidRuntime( 3729): \tat com.facebook.react.fabric.FabricUIManager$DispatchUIFrameCallback.doFrameGuarded(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:143)",
+    "E/AndroidRuntime( 3729): \tat mi1.doFrame(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:1)",
+    "E/AndroidRuntime( 3729): \tat t7.doFrame(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:53)",
+    "E/AndroidRuntime( 3729): \tat android.view.Choreographer$CallbackRecord.run(Choreographer.java:869)",
+    "E/AndroidRuntime( 3729): \tat android.view.Choreographer.doCallbacks(Choreographer.java:683)",
+    "E/AndroidRuntime( 3729): \tat android.view.Choreographer.doFrame(Choreographer.java:616)",
+    "E/AndroidRuntime( 3729): \tat android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:857)",
+    "E/AndroidRuntime( 3729): \tat android.os.Handler.handleCallback(Handler.java:751)",
+    "E/AndroidRuntime( 3729): \tat android.os.Handler.dispatchMessage(Handler.java:95)",
+    "E/AndroidRuntime( 3729): \tat android.os.Looper.loop(Looper.java:154)",
+    "E/AndroidRuntime( 3729): \tat android.app.ActivityThread.main(ActivityThread.java:6077)",
+    "E/AndroidRuntime( 3729): \tat java.lang.reflect.Method.invoke(Native Method)",
+    "E/AndroidRuntime( 3729): \tat com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:866)",
+    "E/AndroidRuntime( 3729): \tat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:756)",
+    "E/AndroidRuntime( 3898): FATAL EXCEPTION: main",
+    "E/AndroidRuntime( 3898): Process: app.worldlens.mobile, PID: 3898"
+  ],
+  "ok": false
+}

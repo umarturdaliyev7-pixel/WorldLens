@@ -1,0 +1,201 @@
+{
+  "android": "11",
+  "api": 30,
+  "processors": "x86_64,x86,arm64-v8a,armeabi-v7a,armeabi",
+  "screen": "720x1600",
+  "density": "300",
+  "steps": [
+    {
+      "name": "1-install",
+      "ok": false,
+      "seconds": 12,
+      "error": "The app closed"
+    },
+    {
+      "name": "2-globe",
+      "ok": false,
+      "seconds": 122,
+      "error": "Search the world is not on the screen. There is: Apps list | Sunday, Dec 27 | Messages | Chrome | Search | Voice search"
+    },
+    {
+      "name": "3-turn",
+      "ok": false,
+      "seconds": 47,
+      "error": "The turned globe is empty: only 19 colours on the screen"
+    },
+    {
+      "name": "3-speed",
+      "ok": false,
+      "seconds": 9,
+      "error": "The globe did not move"
+    },
+    {
+      "name": "4-place",
+      "ok": false,
+      "seconds": 41,
+      "error": "Search the world is not on the screen. There is: Back | Settings | Search settings | WorldLens | All WorldLens notifications | CATEGORIES | This app has not posted any notifications | Advanced | Allow notification dot"
+    },
+    {
+      "name": "5-panorama",
+      "ok": false,
+      "seconds": 41,
+      "error": "360° view is not on the screen. There is: Back | Settings | Search settings | WorldLens | All WorldLens notifications | CATEGORIES | This app has not posted any notifications | Advanced | Allow notification dot"
+    },
+    {
+      "name": "6-back",
+      "ok": false,
+      "seconds": 33,
+      "error": "I’ve been here is not on the screen. There is: Back | Settings | Search settings | WorldLens | All WorldLens notifications | CATEGORIES | This app has not posted any notifications | Advanced | Allow notification dot"
+    },
+    {
+      "name": "7-places",
+      "ok": false,
+      "seconds": 41,
+      "error": "Destinations is not on the screen. There is: Back | Settings | Search settings | WorldLens | All WorldLens notifications | CATEGORIES | This app has not posted any notifications | Advanced | Allow notification dot"
+    },
+    {
+      "name": "8-trips",
+      "ok": false,
+      "seconds": 41,
+      "error": "/^(My trips|Trips)/ is not on the screen. There is: Back | Settings | Search settings | WorldLens | All WorldLens notifications | CATEGORIES | This app has not posted any notifications | Advanced | Allow notification dot"
+    },
+    {
+      "name": "9-assistant",
+      "ok": false,
+      "seconds": 41,
+      "error": "Assistant is not on the screen. There is: Back | Settings | Search settings | WorldLens | All WorldLens notifications | CATEGORIES | This app has not posted any notifications | Advanced | Allow notification dot"
+    },
+    {
+      "name": "10-login",
+      "ok": false,
+      "seconds": 41,
+      "error": "Email or username is not on the screen. There is: Back | Settings | Search settings | WorldLens | All WorldLens notifications | CATEGORIES | This app has not posted any notifications | Advanced | Allow notification dot"
+    },
+    {
+      "name": "11-settings",
+      "ok": false,
+      "seconds": 240,
+      "error": "spawnSync adb ETIMEDOUT"
+    },
+    {
+      "name": "11-pro",
+      "ok": false,
+      "seconds": 6,
+      "error": "The app closed"
+    },
+    {
+      "name": "11-about",
+      "ok": true,
+      "seconds": 6,
+      "error": null
+    },
+    {
+      "name": "11-register",
+      "ok": true,
+      "seconds": 16,
+      "error": null
+    },
+    {
+      "name": "12-sideways",
+      "ok": false,
+      "seconds": 52,
+      "error": "Search the world is not on the screen. There is: Back | Settings | Search settings | WorldLens | All WorldLens notifications | CATEGORIES | This app has not posted any notifications | Advanced | Allow notification dot"
+    },
+    {
+      "name": "12-left",
+      "ok": false,
+      "seconds": 50,
+      "error": "Search the world is not on the screen. There is: Apps list | Sunday, Dec 27 | Messages | Chrome | Search | Voice search"
+    },
+    {
+      "name": "13-at-once",
+      "ok": false,
+      "seconds": 240,
+      "error": "spawnSync adb ETIMEDOUT"
+    },
+    {
+      "name": "13-again",
+      "ok": false,
+      "seconds": 240,
+      "error": "spawnSync adb ETIMEDOUT"
+    },
+    {
+      "name": "14-uzbek",
+      "ok": false,
+      "seconds": 41,
+      "error": "Language is not on the screen. There is: Apps list | Sunday, Dec 27 | Messages | Chrome | Search | Voice search"
+    }
+  ],
+  "notes": [
+    "WorldLens keeps stopping",
+    "WorldLens keeps stopping",
+    "WorldLens keeps stopping",
+    "WorldLens keeps stopping",
+    "WorldLens keeps stopping",
+    "WorldLens keeps stopping"
+  ],
+  "crash": "yyloZe6Q==/lib/arm64\n12-27 12:55:20.641 11707 11707 E AndroidRuntime: \n12-27 12:55:20.641 11707 11707 E AndroidRuntime: \tat com.facebook.soloader.SoLoader.b(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:111)\n12-27 12:55:20.641 11707 11707 E AndroidRuntime: \tat com.facebook.soloader.SoLoader.o(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:157)\n12-27 12:55:20.641 11707 11707 E AndroidRuntime: \tat com.facebook.soloader.SoLoader.n(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:3)\n12-27 12:55:20.641 11707 11707 E AndroidRuntime: \tat com.facebook.soloader.SoLoader.l(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:333)\n12-27 12:55:20.641 11707 11707 E AndroidRuntime: \tat com.facebook.soloader.SoLoader.m(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:6)\n12-27 12:55:20.641 11707 11707 E AndroidRuntime: \tat com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsCxxInterop.<clinit>(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:3)\n12-27 12:55:20.641 11707 11707 E AndroidRuntime: \tat app.worldlens.mobile.MainApplication.onCreate(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:65)\n12-27 12:55:20.641 11707 11707 E AndroidRuntime: \tat android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1192)\n12-27 12:55:20.641 11707 11707 E AndroidRuntime: \tat android.app.ActivityThread.handleBindApplication(ActivityThread.java:6712)\n12-27 12:55:20.641 11707 11707 E AndroidRuntime: \tat android.app.ActivityThread.access$1300(ActivityThread.java:237)\n12-27 12:55:20.641 11707 11707 E AndroidRuntime: \tat android.app.ActivityThread$H.handleMessage(ActivityThread.java:1913)\n12-27 12:55:20.641 11707 11707 E AndroidRuntime: \tat android.os.Handler.dispatchMessage(Handler.java:106)\n12-27 12:55:20.641 11707 11707 E AndroidRuntime: \tat android.os.Looper.loop(Looper.java:223)\n12-27 12:55:20.641 11707 11707 E AndroidRuntime: \tat android.app.ActivityThread.main(ActivityThread.java:7656)\n12-27 12:55:20.641 11707 11707 E AndroidRuntime: \tat java.lang.reflect.Method.invoke(Native Method)\n12-27 12:55:20.641 11707 11707 E AndroidRuntime: \tat com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)\n12-27 12:55:20.641 11707 11707 E AndroidRuntime: \tat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: FATAL EXCEPTION: main\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: Process: app.worldlens.mobile, PID: 11761\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: q24: couldn't find DSO to load: libreactnative.so\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \texisting SO sources: \n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \t\tSoSource 0: ApplicationSoSource[DirectorySoSource[root = /data/app/~~iYL5f1HzCt7xhyOgMdFeVw==/app.worldlens.mobile-sMNCPdOm0HUCLCyyloZe6Q==/lib/arm64 flags = 0]]\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \t\tSoSource 1: DirectApkSoSource[root = [/data/app/~~iYL5f1HzCt7xhyOgMdFeVw==/app.worldlens.mobile-sMNCPdOm0HUCLCyyloZe6Q==/base.apk!/lib/x86_64]]\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \t\tSoSource 2: DirectorySoSource[root = /system/lib64 flags = 3]\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \t\tSoSource 3: DirectorySoSource[root = /vendor/lib64 flags = 3]\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \tNative lib dir: /data/app/~~iYL5f1HzCt7xhyOgMdFeVw==/app.worldlens.mobile-sMNCPdOm0HUCLCyyloZe6Q==/lib/arm64\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \tat com.facebook.soloader.SoLoader.b(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:111)\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \tat com.facebook.soloader.SoLoader.o(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:157)\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \tat com.facebook.soloader.SoLoader.n(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:3)\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \tat com.facebook.soloader.SoLoader.l(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:333)\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \tat com.facebook.soloader.SoLoader.m(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:6)\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \tat com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsCxxInterop.<clinit>(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:3)\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \tat app.worldlens.mobile.MainApplication.onCreate(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:65)\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \tat android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1192)\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \tat android.app.ActivityThread.handleBindApplication(ActivityThread.java:6712)\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \tat android.app.ActivityThread.access$1300(ActivityThread.java:237)\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \tat android.app.ActivityThread$H.handleMessage(ActivityThread.java:1913)\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \tat android.os.Handler.dispatchMessage(Handler.java:106)\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \tat android.os.Looper.loop(Looper.java:223)\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \tat android.app.ActivityThread.main(ActivityThread.java:7656)\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \tat java.lang.reflect.Method.invoke(Native Method)\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \tat com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)\n12-27 12:59:20.831 11761 11761 E AndroidRuntime: \tat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)",
+  "messages": [
+    "E/AndroidRuntime( 3984): FATAL EXCEPTION: main",
+    "E/AndroidRuntime( 3984): Process: app.worldlens.mobile, PID: 3984",
+    "E/AndroidRuntime( 3984): q24: couldn't find DSO to load: libreactnative.so",
+    "E/AndroidRuntime( 3984): \texisting SO sources: ",
+    "E/AndroidRuntime( 3984): \t\tSoSource 0: ApplicationSoSource[DirectorySoSource[root = /data/app/~~iYL5f1HzCt7xhyOgMdFeVw==/app.worldlens.mobile-sMNCPdOm0HUCLCyyloZe6Q==/lib/arm64 flags = 0]]",
+    "E/AndroidRuntime( 3984): \t\tSoSource 1: DirectApkSoSource[root = [/data/app/~~iYL5f1HzCt7xhyOgMdFeVw==/app.worldlens.mobile-sMNCPdOm0HUCLCyyloZe6Q==/base.apk!/lib/x86_64]]",
+    "E/AndroidRuntime( 3984): \t\tSoSource 2: DirectorySoSource[root = /system/lib64 flags = 3]",
+    "E/AndroidRuntime( 3984): \t\tSoSource 3: DirectorySoSource[root = /vendor/lib64 flags = 3]",
+    "E/AndroidRuntime( 3984): \tNative lib dir: /data/app/~~iYL5f1HzCt7xhyOgMdFeVw==/app.worldlens.mobile-sMNCPdOm0HUCLCyyloZe6Q==/lib/arm64",
+    "E/AndroidRuntime( 3984): ",
+    "E/AndroidRuntime( 3984): \tat com.facebook.soloader.SoLoader.b(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:111)",
+    "E/AndroidRuntime( 3984): \tat com.facebook.soloader.SoLoader.o(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:157)",
+    "E/AndroidRuntime( 3984): \tat com.facebook.soloader.SoLoader.n(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:3)",
+    "E/AndroidRuntime( 3984): \tat com.facebook.soloader.SoLoader.l(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:333)",
+    "E/AndroidRuntime( 3984): \tat com.facebook.soloader.SoLoader.m(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:6)",
+    "E/AndroidRuntime( 3984): \tat com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsCxxInterop.<clinit>(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:3)",
+    "E/AndroidRuntime( 3984): \tat app.worldlens.mobile.MainApplication.onCreate(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:65)",
+    "E/AndroidRuntime( 3984): \tat android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1192)",
+    "E/AndroidRuntime( 3984): \tat android.app.ActivityThread.handleBindApplication(ActivityThread.java:6712)",
+    "E/AndroidRuntime( 3984): \tat android.app.ActivityThread.access$1300(ActivityThread.java:237)",
+    "E/AndroidRuntime( 3984): \tat android.app.ActivityThread$H.handleMessage(ActivityThread.java:1913)",
+    "E/AndroidRuntime( 3984): \tat android.os.Handler.dispatchMessage(Handler.java:106)",
+    "E/AndroidRuntime( 3984): \tat android.os.Looper.loop(Looper.java:223)",
+    "E/AndroidRuntime( 3984): \tat android.app.ActivityThread.main(ActivityThread.java:7656)",
+    "E/AndroidRuntime( 3984): \tat java.lang.reflect.Method.invoke(Native Method)",
+    "E/AndroidRuntime( 3984): \tat com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)",
+    "E/AndroidRuntime( 3984): \tat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)",
+    "E/AndroidRuntime( 4380): FATAL EXCEPTION: main",
+    "E/AndroidRuntime( 4380): Process: app.worldlens.mobile, PID: 4380",
+    "E/AndroidRuntime( 4380): q24: couldn't find DSO to load: libreactnative.so",
+    "E/AndroidRuntime( 4380): \texisting SO sources: ",
+    "E/AndroidRuntime( 4380): \t\tSoSource 0: ApplicationSoSource[DirectorySoSource[root = /data/app/~~iYL5f1HzCt7xhyOgMdFeVw==/app.worldlens.mobile-sMNCPdOm0HUCLCyyloZe6Q==/lib/arm64 flags = 0]]",
+    "E/AndroidRuntime( 4380): \t\tSoSource 1: DirectApkSoSource[root = [/data/app/~~iYL5f1HzCt7xhyOgMdFeVw==/app.worldlens.mobile-sMNCPdOm0HUCLCyyloZe6Q==/base.apk!/lib/x86_64]]",
+    "E/AndroidRuntime( 4380): \t\tSoSource 2: DirectorySoSource[root = /system/lib64 flags = 3]",
+    "E/AndroidRuntime( 4380): \t\tSoSource 3: DirectorySoSource[root = /vendor/lib64 flags = 3]",
+    "E/AndroidRuntime( 4380): \tNative lib dir: /data/app/~~iYL5f1HzCt7xhyOgMdFeVw==/app.worldlens.mobile-sMNCPdOm0HUCLCyyloZe6Q==/lib/arm64",
+    "E/AndroidRuntime( 4380): ",
+    "E/AndroidRuntime( 4380): \tat com.facebook.soloader.SoLoader.b(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:111)",
+    "E/AndroidRuntime( 4380): \tat com.facebook.soloader.SoLoader.o(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:157)",
+    "E/AndroidRuntime( 4380): \tat com.facebook.soloader.SoLoader.n(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:3)",
+    "E/AndroidRuntime( 4380): \tat com.facebook.soloader.SoLoader.l(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:333)",
+    "E/AndroidRuntime( 4380): \tat com.facebook.soloader.SoLoader.m(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:6)",
+    "E/AndroidRuntime( 4380): \tat com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsCxxInterop.<clinit>(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:3)",
+    "E/AndroidRuntime( 4380): \tat app.worldlens.mobile.MainApplication.onCreate(r8-map-id-044d136c77d61e369225ee1e8774de053dfc9b3fa432adee6f247426bc63a331:65)",
+    "E/AndroidRuntime( 4380): \tat android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1192)",
+    "E/AndroidRuntime( 4380): \tat android.app.ActivityThread.handleBindApplication(ActivityThread.java:6712)",
+    "E/AndroidRuntime( 4380): \tat android.app.ActivityThread.access$1300(ActivityThread.java:237)",
+    "E/AndroidRuntime( 4380): \tat android.app.ActivityThread$H.handleMessage(ActivityThread.java:1913)",
+    "E/AndroidRuntime( 4380): \tat android.os.Handler.dispatchMessage(Handler.java:106)",
+    "E/AndroidRuntime( 4380): \tat android.os.Looper.loop(Looper.java:223)",
+    "E/AndroidRuntime( 4380): \tat android.app.ActivityThread.main(ActivityThread.java:7656)",
+    "E/AndroidRuntime( 4380): \tat java.lang.reflect.Method.invoke(Native Method)",
+    "E/AndroidRuntime( 4380): \tat com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)",
+    "E/AndroidRuntime( 4380): \tat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)",
+    "E/AndroidRuntime( 7271): FATAL EXCEPTION: main",
+    "E/AndroidRuntime( 7271): Process: app.worldlens.mobile, PID: 7271",
+    "E/AndroidRuntime( 7271): q24: couldn't find DSO to load: libreactnative.so",
+    "E/AndroidRuntime( 7271): \texisting SO sources: ",
+    "E/AndroidRuntime( 7271): \t\tSoSource 0: ApplicationSoSource[DirectorySoSource[root = /data/app/~~iYL5f1HzCt7xhyOgMdFeVw==/app.worldlens.mobile-sMNCPdOm0HUCLCyyloZe6Q==/lib/arm64 flags = 0]]",
+    "E/AndroidRuntime( 7271): \t\tSoSource 1: DirectApkSoSource[root = [/data/app/~~iYL5f1HzCt7xhyOgMdFeVw==/app.worldlens.mobile-sMNCPdOm0HUCLCyyloZe6Q==/base.apk!/lib/x86_64]]"
+  ],
+  "ok": false
+}
