@@ -1,0 +1,135 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: false;
+  logs: false;
+}
+@plugin "daisyui/theme" {
+  name: "night-sky";
+  default: true;
+  color-scheme: dark;
+  --color-base-100: #071126;
+  --color-base-200: #0d1c3a;
+  --color-base-300: #1c3159;
+  --color-base-content: #e8effc;
+  --color-primary: #ffcb7d;
+  --color-primary-content: #231500;
+  --color-secondary: #7ee0c3;
+  --color-secondary-content: #04231b;
+  --color-accent: #7ee0c3;
+  --color-accent-content: #04231b;
+  --color-neutral: #13254a;
+  --color-neutral-content: #e8effc;
+  --color-info: #8fc1ff;
+  --color-info-content: #04142b;
+  --color-success: #7ee0c3;
+  --color-success-content: #04231b;
+  --color-warning: #ffcb7d;
+  --color-warning-content: #231500;
+  --color-error: #ff9d92;
+  --color-error-content: #330803;
+  --radius-selector: 2rem;
+  --radius-field: 2rem;
+  --radius-box: 0.75rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+@plugin "daisyui/theme" {
+  name: "day-sky";
+  color-scheme: light;
+  --color-base-100: #f4f7fd;
+  --color-base-200: #ffffff;
+  --color-base-300: #d3ddee;
+  --color-base-content: #0c1c3c;
+  --color-primary: #a24a06;
+  --color-primary-content: #ffffff;
+  --color-secondary: #0a7259;
+  --color-secondary-content: #ffffff;
+  --color-accent: #0a7259;
+  --color-accent-content: #ffffff;
+  --color-neutral: #e4ebf8;
+  --color-neutral-content: #0c1c3c;
+  --color-info: #1d58a8;
+  --color-info-content: #ffffff;
+  --color-success: #0a7259;
+  --color-success-content: #ffffff;
+  --color-warning: #a24a06;
+  --color-warning-content: #ffffff;
+  --color-error: #b3261e;
+  --color-error-content: #ffffff;
+  --radius-selector: 2rem;
+  --radius-field: 2rem;
+  --radius-box: 0.75rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+:root,
+[data-theme="night-sky"] {
+  --muted: #a5b6d6;
+  --chart: #2fa884;
+}
+[data-theme="day-sky"] {
+  --muted: #4b5d80;
+  --chart: #089171;
+}
+
+@theme inline {
+  --font-sans: var(--font-geologica), system-ui, "Noto Sans Arabic", "PingFang SC", "Hiragino Sans", "Microsoft YaHei", "Yu Gothic", sans-serif;
+  --color-muted: var(--muted);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .page-title {
+    @apply text-3xl leading-tight font-light sm:text-5xl;
+  }
+  .section-title {
+    @apply text-2xl leading-tight font-normal sm:text-3xl;
+  }
+}
+
+/* Round boxes would read as "choose one". */
+.checkbox {
+  border-radius: 0.375rem;
+}
+
+/* Cesium's widget needs only these rules; its own stylesheet styles controls we do not use. */
+.globe-canvas .cesium-widget,
+.globe-canvas .cesium-widget canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.globe-canvas canvas {
+  cursor: grab;
+}
+.globe-canvas canvas:active {
+  cursor: grabbing;
+}

@@ -1,0 +1,19 @@
+{
+  "name": "worldlens",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "npm run dev -w @worldlens/web",
+    "mobile": "npm run start -w @worldlens/mobile",
+    "build": "npm run build -w @worldlens/web",
+    "start": "npm run start -w @worldlens/web",
+    "lint": "npm run lint -w @worldlens/web",
+    "typecheck": "npm run typecheck -w @worldlens/web",
+    "test": "npm run test --workspaces --if-present",
+    "data:build": "node scripts/build-geodata.mjs",
+    "panoramas:build": "node scripts/build-panoramas.mjs",
+    "hero:build": "node scripts/build-hero-assets.mjs"
+  },
+  "engines": { "node": ">=22.13" },
+  "overrides": { "react": "19.3.0", "react-dom": "19.3.0" }
+}

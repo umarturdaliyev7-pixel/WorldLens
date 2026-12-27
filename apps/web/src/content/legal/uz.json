@@ -1,0 +1,33 @@
+{
+  "privacy": {
+    "title": "Maxfiylik siyosati",
+    "intro": "Bu sahifada WorldLens siz haqingizda qaysi ma’lumotlarni saqlashi, nima uchun saqlashi va siz nima qila olishingiz yozilgan.",
+    "parts": [
+      ["Akkauntingiz", "Akkaunt uchun ismingiz, email manzilingiz va tilingizni, qo‘shsangiz, davlatingiz va rasmingizni ham saqlaymiz. Parolingiz faqat xesh ko‘rinishida saqlanadi, uni hech kim o‘qiy olmaydi. Bu ma’lumotlar akkauntga kirishingiz, siz e’lon qilgan narsalar yonida ismingiz ko‘rinishi va akkauntingiz haqida sizga yozishimiz uchun kerak. Google orqali kirsangiz, Google bizga ismingiz va email manzilingizni yuboradi."],
+      ["Bu yerda qilgan ishlaringiz", "Akkauntingiz bo‘lsa, saqlangan joylar, rejalar, eslatmalar, to‘plamlar, sharhlar, shikoyatlar va yaqinda ochgan joylaringizni ham saqlaymiz. Akkauntsiz saqlangan va yaqinda ochilgan joylar brauzeringizda qoladi va bizga kelmaydi. Sayohat kundaligingiz, undagi eslatma va rasmlar boshqa hech kimga ko‘rsatilmaydi. Rasm saqlanishidan oldin uning ichidagi yashirin joylashuv ma’lumoti olib tashlanadi."],
+      ["Boshqalar nimani ko‘radi", "Sharhlar ismingiz va rasmingiz bilan chiqadi. Reja yoki to‘plamni havolasi bor har kim ochishi mumkin, lekin faqat siz ulashishni yoqsangiz. Qolgan hamma narsani faqat o‘zingiz, sizga yordam berish yoki shikoyatni tekshirish kerak bo‘lganda esa jamoamiz ko‘radi."],
+      ["Sayohat yordamchisi", "Savollaringiz va siz ko‘rayotgan joy Anthropic kompaniyasiga boradi: javoblarni uning Claude sun’iy intellekti yozadi. Kuniga nechta savol berganingizni sanaymiz va bu sonlarni 60 kundan keyin o‘chiramiz. Suhbatni saqlamaymiz: sahifani yopsangiz, u yo‘qoladi."],
+      ["To‘lovlar", "WorldLens PRO’ni Polar sotadi va to‘lov ma’lumotlaringizni u oladi. Karta raqamingizni biz hech qachon ko‘rmaymiz. Biz qaysi tarifda ekaningiz, u qachon tugashi, har bir to‘lovning sanasi va summasini saqlaymiz."],
+      ["Xarita va suratlar ortidagi xizmatlar", "Xaritalar, suratlar va panoramalar to‘g‘ridan-to‘g‘ri NASA, EOX, Wikimedia va Panoramax’dan, ba’zi joylarda Mapillary yoki Google’dan keladi. Siz ochadigan har qanday sayt kabi, bu xizmatlar ham IP manzilingizni ko‘radi. Rejadagi yo‘llar uchun serverimiz joylarning koordinatalarini Geoapify’ga ismingizsiz yuboradi."],
+      ["Ma’lumotlar qayerda saqlanadi", "Ma’lumotlar bazamiz Supabase’da ishlaydi. Saytni joylashtirgan kompaniya sahifalarni yetkazish uchun so‘rovlaringiz va IP manzilingizni qayta ishlaydi."],
+      ["Cookie va brauzer xotirasi", "WorldLens faqat ishlashi uchun keragini ishlatadi: akkauntingizda qolishingiz va tilni eslab qolish uchun cookie’lar, mavzu, valyuta va saqlangan joylar uchun brauzer xotirasi. Reklama yoki kuzatuv cookie’lari yo‘q. WorldLens’dagi reklama kimligingizga qarab tanlanmaydi va ortingizdan ergashmaydi."],
+      ["Xatolar va bildirishnomalar", "Biror narsa buzilsa, sahifa xatoni va o‘z manzilini bizga ismingizsiz yuboradi. Buni 60 kundan keyin o‘chiramiz. Ilovada bildirishnomalarga ruxsat bersangiz, ularni yetkazish uchun Expo, Google va Apple ishlatadigan telefon manzilini siz o‘chirguningizcha saqlaymiz."],
+      ["Huquqlaringiz", "Ma’lumotlaringizni akkauntingizda ko‘rishingiz va o‘zgartirishingiz, akkauntni esa istalgan payt o‘chirishingiz mumkin. Shunda ismingiz, rasmingiz, joylaringiz, rejalaringiz va sharhlaringiz darhol o‘chadi. Faqat to‘lov yozuvlari ismingizsiz qoladi. Ma’lumotlaringiz nusxasini so‘rashingiz, ulardan foydalanishimizga e’tiroz bildirishingiz yoki ma’lumotlarni himoya qilish idorasiga shikoyat qilishingiz ham mumkin."]
+    ]
+  },
+  "terms": {
+    "title": "Foydalanish shartlari",
+    "intro": "Bu shartlar WorldLens saytidan ham, ilovasidan ham foydalanganingizda amal qiladi.",
+    "parts": [
+      ["WorldLens nima", "WorldLens’da dunyoni 3D globusda o‘rganasiz, 360° panoramalarni ochasiz, sharh o‘qib, sharh yozasiz va sayohat rejalaysiz. Ko‘p qismi bepul."],
+      ["Akkauntingiz", "O‘zingizga tegishli email manzilini yozing va parolingizni hech kimga bermang. Yoshingiz kamida 16 da bo‘lishi yoki ota-onangiz ruxsati bo‘lishi kerak."],
+      ["Siz e’lon qilgan narsalar", "Sharhlaringiz, eslatmalaringiz va rasmlaringiz sizniki bo‘lib qoladi. Ular shu yerda turgan paytda WorldLens’da ko‘rsatishimizga ruxsat berasiz. O‘z tajribangiz haqida yozing. Haqorat, reklama, yolg‘on gaplar va boshqalardan ko‘chirilgan matnlar mumkin emas. Qoidani buzgan narsani yashirishimiz yoki o‘chirishimiz mumkin, sharhingizni yashirsak, sizga xabar beramiz."],
+      ["Halol foydalanish", "Boshqalarning akkauntiga kirishga, cheklovlarni aylanib o‘tishga, xizmatga xalaqit berishga yoki katalogni avtomatik ko‘chirib olishga urinmang. Shunday qilgan akkauntlarni bloklashimiz mumkin."],
+      ["WorldLens PRO", "Narxni to‘lashdan oldin ko‘rasiz. Obunani Polar sotadi va hisob-fakturani u yuboradi. Bekor qilmaguningizcha obuna har oy yoki har yil yangilanadi. Uni istalgan payt akkauntingizda bekor qilasiz va to‘langan muddat oxirigacha PRO’dan foydalanasiz. Xariddan voz kechish bo‘yicha qonuniy huquqingiz saqlanadi."],
+      ["Sayohatdan oldin tekshiring", "Xaritalar, panoramalar, chegaralar, ish vaqtlari, sharhlar va yordamchining javoblari noto‘g‘ri yoki eskirgan bo‘lishi mumkin. Viza, xavfsizlik, narx va vaqtlarni rasmiy manbalardan tekshiring. WorldLens’dan navigatsiya uchun yoki favqulodda vaziyatda foydalanmang."],
+      ["Boshqalarning xarita, surat va ma’lumotlari", "Ular o‘z egalariga tegishli. Nomlar va litsenziyalar surat yonida yoki sahifa pastida yozilgan, bu materialni boshqa joyda ishlatsangiz, ular amal qiladi."],
+      ["O‘zgarishlar va yakunlash", "WorldLens ustida ishlashda davom etamiz, imkoniyatlarni o‘zgartirishimiz yoki to‘xtatishimiz mumkin. Akkauntingizni istalgan payt o‘chira olasiz. Shartlar oxirgi marta qachon o‘zgargani yuqoridagi sanada ko‘rinadi."],
+      ["Javobgarlik", "Qasddan yoki qo‘pol ehtiyotsizlik bilan yetkazgan zararimiz uchun, shuningdek qonun cheklashga yo‘l qo‘ymagan hollarda javob beramiz. Boshqa hollarda noto‘g‘ri yoki yetishmagan ma’lumot yoxud WorldLens ishlamay turgan vaqt tufayli ko‘rilgan zarar uchun javob bermaymiz."]
+    ]
+  }
+}

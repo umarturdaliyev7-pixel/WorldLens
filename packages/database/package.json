@@ -1,0 +1,15 @@
+{
+  "name": "@worldlens/database",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "prisma validate",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "prisma": "^7.10.1",
+    "vitest": "^5.1.2"
+  }
+}

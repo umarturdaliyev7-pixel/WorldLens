@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+
+# Holds a password
+supabase/2-admin.sql
+supabase/hammasi.sql

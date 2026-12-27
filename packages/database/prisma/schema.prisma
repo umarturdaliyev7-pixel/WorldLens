@@ -1,0 +1,577 @@
+// WorldLens database. Row Level Security lives in migrations/0002_rls because Prisma cannot express it.
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  SUPPORT
+  MODERATOR
+  CONTENT_MANAGER
+  ADMIN
+  SUPER_ADMIN
+  @@map("role")
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+  @@map("publish_status")
+}
+
+enum PanoramaProvider {
+  GOOGLE_STREET_VIEW
+  MAPILLARY
+  PANORAMAX
+  WIKIMEDIA_COMMONS
+  OTHER
+  @@map("panorama_provider")
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  EXPIRED
+  @@map("subscription_status")
+}
+
+enum BillingInterval {
+  MONTH
+  YEAR
+  @@map("billing_interval")
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+  @@map("payment_status")
+}
+
+enum ReviewStatus {
+  VISIBLE
+  HIDDEN
+  @@map("review_status")
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+  @@map("report_status")
+}
+
+/// One row per Supabase auth.users record (same id).
+model Profile {
+  id          String    @id @db.Uuid
+  displayName String    @map("display_name") @db.VarChar(80)
+  avatarPath  String?   @map("avatar_path")
+  countryId   String?   @map("country_id") @db.Char(2)
+  locale      String    @default("en") @db.VarChar(5)
+  currency    String    @default("USD") @db.Char(3)
+  suspendedAt DateTime? @map("suspended_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  country       Country?             @relation(fields: [countryId], references: [id], onDelete: SetNull)
+  roles         UserRole[]           @relation("roleHolder")
+  rolesGranted  UserRole[]           @relation("roleGranter")
+  favorites     Favorite[]
+  collections   Collection[]
+  trips         Trip[]
+  history       TravelHistory[]
+  reviews       Review[]
+  subscriptions Subscription[]
+  payments      PaymentTransaction[]
+  notifications Notification[]
+  reports       Report[]
+  pushTokens    PushToken[]
+  visits Visit[]
+  aiUsage       AiUsage[]
+  auditLogs     AdminAuditLog[]
+
+  @@index([createdAt])
+  @@map("profiles")
+}
+
+model UserRole {
+  userId    String   @map("user_id") @db.Uuid
+  role      Role
+  grantedBy String?  @map("granted_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user    Profile  @relation("roleHolder", fields: [userId], references: [id], onDelete: Cascade)
+  granter Profile? @relation("roleGranter", fields: [grantedBy], references: [id], onDelete: SetNull)
+
+  @@id([userId, role])
+  @@map("user_roles")
+}
+
+model Country {
+  id        String   @id @db.Char(2)
+  numeric   String   @unique @db.Char(3)
+  names     Json
+  region    String   @db.VarChar(20)
+  latitude  Float
+  longitude Float
+  areaKm2   Float?   @map("area_km2")
+  currency  String?  @db.Char(3)
+  languages String[]
+  wiki      Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  cities       City[]
+  destinations Destination[]
+  profiles     Profile[]
+
+  @@index([region])
+  @@map("countries")
+}
+
+model City {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  countryId  String   @map("country_id") @db.Char(2)
+  name       String
+  names      Json     @default("{}")
+  latitude   Float
+  longitude  Float
+  population Int      @default(0)
+  isCapital  Boolean  @default(false) @map("is_capital")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  country      Country       @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  destinations Destination[]
+
+  @@unique([countryId, name, latitude, longitude])
+  @@index([countryId, population(sort: Desc)])
+  @@index([latitude, longitude])
+  @@map("cities")
+}
+
+model DestinationCategory {
+  id        String @id @db.VarChar(30)
+  names     Json
+  sortOrder Int    @default(0) @map("sort_order")
+
+  destinations Destination[]
+
+  @@map("destination_categories")
+}
+
+model Destination {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug         String        @unique
+  wikidataId   String?       @unique @map("wikidata_id") @db.VarChar(20)
+  categoryId   String        @map("category_id") @db.VarChar(30)
+  countryId    String        @map("country_id") @db.Char(2)
+  cityId       String?       @map("city_id") @db.Uuid
+  names        Json
+  descriptions Json          @default("{}")
+  wiki         Json          @default("{}")
+  latitude     Float
+  longitude    Float
+  isUnesco     Boolean       @default(false) @map("is_unesco")
+  isFeatured   Boolean       @default(false) @map("is_featured")
+  /// Wikipedia readers in 30 days, and the change against the 30 days before (percent)
+  popularity   Int           @default(0)
+  trend        Int           @default(0)
+  /// A 360° photo within 1 km is known
+  hasPanorama  Boolean       @default(false) @map("has_panorama")
+  ratingAvg    Decimal       @default(0) @map("rating_avg") @db.Decimal(3, 2)
+  ratingCount  Int           @default(0) @map("rating_count")
+  status       PublishStatus @default(DRAFT)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt    DateTime?     @map("deleted_at") @db.Timestamptz(6)
+
+  category        DestinationCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  country         Country             @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  city            City?               @relation(fields: [cityId], references: [id], onDelete: SetNull)
+  images          DestinationImage[]
+  panoramas       PanoramaLocation[]
+  favorites       Favorite[]
+  collectionItems CollectionItem[]
+  tripStops       TripStop[]
+  history         TravelHistory[]
+  reviews         Review[]
+
+  @@index([status, popularity(sort: Desc)])
+  @@index([categoryId, popularity(sort: Desc)])
+  @@index([countryId, popularity(sort: Desc)])
+  @@index([cityId])
+  @@index([latitude, longitude])
+  @@map("destinations")
+}
+
+model DestinationImage {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  destinationId String   @map("destination_id") @db.Uuid
+  url           String
+  width         Int
+  height        Int
+  author        String
+  license       String
+  sourceUrl     String   @map("source_url")
+  sortOrder     Int      @default(0) @map("sort_order")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  destination Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@index([destinationId, sortOrder])
+  @@map("destination_images")
+}
+
+/// Only provider references are stored. Imagery itself stays with the provider, as their terms require.
+model PanoramaLocation {
+  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  destinationId String?          @map("destination_id") @db.Uuid
+  provider      PanoramaProvider
+  externalId    String           @map("external_id")
+  latitude      Float
+  longitude     Float
+  heading       Float?
+  checkedAt     DateTime         @default(now()) @map("checked_at") @db.Timestamptz(6)
+
+  destination Destination? @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, externalId])
+  @@index([destinationId])
+  @@index([latitude, longitude])
+  @@map("panorama_locations")
+}
+
+model Favorite {
+  userId        String   @map("user_id") @db.Uuid
+  destinationId String   @map("destination_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user        Profile     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  destination Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, destinationId])
+  @@index([destinationId])
+  @@map("favorites")
+}
+
+model Collection {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  name        String    @db.VarChar(80)
+  description String?   @db.VarChar(500)
+  isPublic    Boolean   @default(false) @map("is_public")
+  shareSlug   String    @unique @default(dbgenerated("replace(gen_random_uuid()::text, '-', '')")) @map("share_slug")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  user  Profile          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CollectionItem[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("collections")
+}
+
+model CollectionItem {
+  collectionId  String   @map("collection_id") @db.Uuid
+  destinationId String   @map("destination_id") @db.Uuid
+  note          String?  @db.VarChar(500)
+  sortOrder     Int      @default(0) @map("sort_order")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  collection  Collection  @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  destination Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, destinationId])
+  @@index([destinationId])
+  @@map("collection_items")
+}
+
+/// A travel plan: places spread over days
+model Trip {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  name      String    @db.VarChar(80)
+  startDate DateTime? @map("start_date") @db.Date
+  days      Int       @default(3)
+  isPublic  Boolean   @default(false) @map("is_public")
+  shareSlug String    @unique @default(dbgenerated("replace(gen_random_uuid()::text, '-', '')")) @map("share_slug")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user  Profile    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stops TripStop[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("trips")
+}
+
+model TripStop {
+  id            String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tripId        String  @map("trip_id") @db.Uuid
+  destinationId String  @map("destination_id") @db.Uuid
+  day           Int     @default(1)
+  sortOrder     Int     @default(0) @map("sort_order")
+  note          String? @db.VarChar(500)
+
+  trip        Trip        @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  destination Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, day, sortOrder])
+  @@index([destinationId])
+  @@map("trip_stops")
+}
+
+model TravelHistory {
+  id            BigInt   @id @default(autoincrement())
+  userId        String   @map("user_id") @db.Uuid
+  destinationId String   @map("destination_id") @db.Uuid
+  viewedAt      DateTime @default(now()) @map("viewed_at") @db.Timestamptz(6)
+
+  user        Profile     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  destination Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@index([userId, viewedAt(sort: Desc)])
+  @@index([destinationId])
+  @@map("travel_history")
+}
+
+model Review {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String       @map("user_id") @db.Uuid
+  destinationId String       @map("destination_id") @db.Uuid
+  rating        Int          @db.SmallInt
+  body          String?      @db.VarChar(4000)
+  status        ReviewStatus @default(VISIBLE)
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt     DateTime?    @map("deleted_at") @db.Timestamptz(6)
+
+  user        Profile     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  destination Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, destinationId])
+  @@index([destinationId, status, createdAt(sort: Desc)])
+  @@map("reviews")
+}
+
+/// Written only by verified payment webhooks on the server.
+model Subscription {
+  id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId             String             @map("user_id") @db.Uuid
+  provider           String             @db.VarChar(20)
+  providerRef        String             @map("provider_ref")
+  interval           BillingInterval
+  /// Chosen for after the current period
+  nextInterval       BillingInterval?   @map("next_interval")
+  status             SubscriptionStatus
+  currentPeriodStart DateTime           @map("current_period_start") @db.Timestamptz(6)
+  currentPeriodEnd   DateTime           @map("current_period_end") @db.Timestamptz(6)
+  cancelAtPeriodEnd  Boolean            @default(false) @map("cancel_at_period_end")
+  amountMinor        Int?               @map("amount_minor")
+  currency           String?            @db.Char(3)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     Profile              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  payments PaymentTransaction[]
+
+  @@unique([provider, providerRef])
+  @@index([userId, status])
+  @@index([currentPeriodEnd])
+  @@map("subscriptions")
+}
+
+model PaymentTransaction {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String        @map("user_id") @db.Uuid
+  subscriptionId String?       @map("subscription_id") @db.Uuid
+  provider       String        @db.VarChar(20)
+  providerRef    String        @map("provider_ref")
+  amountMinor    Int           @map("amount_minor")
+  taxMinor       Int           @default(0) @map("tax_minor")
+  currency       String        @db.Char(3)
+  status         PaymentStatus
+  refundedMinor  Int           @default(0) @map("refunded_minor")
+  failureReason  String?       @map("failure_reason")
+  invoiceUrl     String?       @map("invoice_url")
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user         Profile       @relation(fields: [userId], references: [id], onDelete: Restrict)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, providerRef])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([subscriptionId])
+  @@index([status, createdAt(sort: Desc)])
+  @@map("payment_transactions")
+}
+
+model Advertisement {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title     String    @db.VarChar(120)
+  imageUrl  String?   @map("image_url")
+  targetUrl String    @map("target_url")
+  placement String    @db.VarChar(40)
+  isActive  Boolean   @default(false) @map("is_active")
+  startsAt  DateTime  @default(now()) @map("starts_at") @db.Timestamptz(6)
+  endsAt    DateTime? @map("ends_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([placement, isActive, startsAt])
+  @@map("advertisements")
+}
+
+model Notification {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  type      String    @db.VarChar(40)
+  payload   Json      @default("{}")
+  readAt    DateTime? @map("read_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  pushedAt  DateTime? @map("pushed_at") @db.Timestamptz(6)
+
+  user Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+model Report {
+  id         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reporterId String?      @map("reporter_id") @db.Uuid
+  targetType String       @map("target_type") @db.VarChar(30)
+  targetId   String       @map("target_id")
+  reason     String       @db.VarChar(1000)
+  status     ReportStatus @default(OPEN)
+  resolvedAt DateTime?    @map("resolved_at") @db.Timestamptz(6)
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// spam, offensive, wrong, copyright or other
+  category   String       @default("other") @db.VarChar(20)
+
+  reporter Profile? @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([reporterId])
+  @@index([targetType, targetId])
+  @@map("reports")
+}
+
+/// Phones that get notifications. Written only by save_push_token().
+model PushToken {
+  token     String   @id @db.VarChar(200)
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_tokens")
+}
+
+/// Travel journal: a place somebody has been to, with their own photos and notes. Private.
+model Visit {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @default(dbgenerated("auth.uid()")) @map("user_id") @db.Uuid
+  place     String?   @db.VarChar(80)
+  name      String    @db.VarChar(120)
+  latitude  Float
+  longitude Float
+  visitedOn DateTime? @map("visited_on") @db.Date
+  note      String    @default("") @db.VarChar(4000)
+  /// [{ path, w, h }], at most 12; the files are in the private bucket "journal"
+  photos    Json      @default("[]")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, visitedOn(sort: Desc)])
+  @@map("visits")
+}
+
+/// Questions asked to the travel assistant, by day
+model AiUsage {
+  userId    String   @map("user_id") @db.Uuid
+  day       DateTime @db.Date
+  questions Int      @default(0)
+
+  user Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+  @@map("ai_usage")
+}
+
+/// Calls to outside services, by day. For AI services the units are tokens.
+model ApiUsage {
+  day         DateTime  @db.Date
+  service     String    @db.VarChar(30)
+  calls       Int       @default(0)
+  failures    Int       @default(0)
+  totalMs     BigInt    @default(0) @map("total_ms")
+  unitsIn     BigInt    @default(0) @map("units_in")
+  unitsOut    BigInt    @default(0) @map("units_out")
+  lastError   String?   @map("last_error") @db.VarChar(300)
+  lastErrorAt DateTime? @map("last_error_at") @db.Timestamptz(6)
+
+  @@id([day, service])
+  @@map("api_usage")
+}
+
+/// Errors of the site and the app; the same error is one row
+model AppError {
+  key     String   @id @db.VarChar(64)
+  source  String   @db.VarChar(10)
+  message String   @db.VarChar(500)
+  path    String   @default("") @db.VarChar(200)
+  count   Int      @default(0)
+  firstAt DateTime @default(now()) @map("first_at") @db.Timestamptz(6)
+  lastAt  DateTime @default(now()) @map("last_at") @db.Timestamptz(6)
+
+  @@index([lastAt(sort: Desc)])
+  @@map("app_errors")
+}
+
+/// Append-only: a trigger rejects updates and deletes.
+model AdminAuditLog {
+  id         BigInt   @id @default(autoincrement())
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String   @db.VarChar(80)
+  targetType String   @map("target_type") @db.VarChar(40)
+  targetId   String?  @map("target_id")
+  details    Json     @default("{}")
+  ip         String?  @db.Inet
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor Profile? @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([actorId, createdAt(sort: Desc)])
+  @@index([targetType, targetId])
+  @@map("admin_audit_logs")
+}
+
+/// Prices, limits and feature switches. Only rows marked public are readable by clients.
+model PlatformSetting {
+  key       String   @id @db.VarChar(80)
+  value     Json
+  isPublic  Boolean  @default(false) @map("is_public")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("platform_settings")
+}

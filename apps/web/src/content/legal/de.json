@@ -1,0 +1,33 @@
+{
+  "privacy": {
+    "title": "Datenschutz",
+    "intro": "Hier steht, welche Daten WorldLens über dich speichert, wofür, und was du tun kannst.",
+    "parts": [
+      ["Dein Konto", "Für ein Konto speichern wir deinen Namen, deine E-Mail-Adresse und deine Sprache, dazu dein Land und dein Foto, wenn du sie angibst. Das Passwort wird nur als Hash gespeichert, niemand kann es lesen. Wir brauchen diese Daten, damit du dich anmelden kannst, damit dein Name neben deinen Beiträgen steht und damit wir dir zu deinem Konto schreiben können. Wenn du dich mit Google anmeldest, übermittelt uns Google deinen Namen und deine E-Mail-Adresse."],
+      ["Was du hier machst", "Mit einem Konto speichern wir auch deine gemerkten Orte, Pläne, Notizen, Sammlungen, Bewertungen und Meldungen sowie die Orte, die du zuletzt geöffnet hast. Ohne Konto bleiben gemerkte und zuletzt geöffnete Orte in deinem Browser und erreichen uns nicht. Dein Reisetagebuch mit Notizen und Fotos sieht sonst niemand. Bevor ein Foto gespeichert wird, entfernen wir den darin versteckten Aufnahmeort."],
+      ["Was andere sehen", "Bewertungen erscheinen mit deinem Namen und Foto. Einen Plan oder eine Sammlung kann jeder mit dem Link öffnen, aber nur, wenn du das Teilen einschaltest. Alles andere siehst nur du und, wenn es nötig ist, um dir zu helfen oder eine Meldung zu prüfen, unser Team."],
+      ["Reiseassistent", "Deine Fragen und der Ort, den du gerade ansiehst, gehen an Anthropic. Die KI dieses Unternehmens, Claude, schreibt die Antworten. Wir zählen, wie viele Fragen du am Tag stellst, und löschen diese Zahlen nach 60 Tagen. Das Gespräch speichern wir nicht: Es ist weg, wenn du die Seite schließt."],
+      ["Zahlungen", "Polar verkauft WorldLens PRO und erhält deine Zahlungsdaten. Deine Kartennummer sehen wir nie. Wir speichern, welchen Tarif du hast, wann er endet, sowie Datum und Betrag jeder Zahlung."],
+      ["Dienste hinter Karten und Fotos", "Karten, Fotos und Panoramen kommen direkt von NASA, EOX, Wikimedia und Panoramax, an manchen Orten von Mapillary oder Google. Diese Dienste sehen deine IP-Adresse, wie jede Website, die du öffnest. Für die Straßen in einem Plan schickt unser Server die Koordinaten der Orte an Geoapify, ohne deinen Namen."],
+      ["Wo die Daten liegen", "Unsere Datenbank läuft bei Supabase. Das Unternehmen, bei dem diese Website liegt, verarbeitet deine Anfragen und deine IP-Adresse, um die Seiten auszuliefern."],
+      ["Cookies und Browserspeicher", "WorldLens nutzt nur, was es zum Funktionieren braucht: Cookies, die dich angemeldet halten und sich deine Sprache merken, und den Browserspeicher für Design, Währung und gemerkte Orte. Es gibt keine Werbe- oder Tracking-Cookies. Werbung auf WorldLens wird nicht nach deiner Person ausgewählt und verfolgt dich nicht."],
+      ["Fehler und Mitteilungen", "Wenn etwas nicht funktioniert, schickt uns die Seite den Fehler und ihre eigene Adresse, ohne deinen Namen. Wir löschen das nach 60 Tagen. Erlaubst du Mitteilungen in der App, speichern wir eine Adresse deines Telefons, über die Expo, Google und Apple sie zustellen, bis du sie ausschaltest."],
+      ["Deine Rechte", "Du kannst deine Daten in deinem Konto ansehen und ändern und das Konto dort jederzeit löschen. Name, Foto, Orte, Pläne und Bewertungen werden dann sofort gelöscht. Nur Zahlungsbelege bleiben, ohne deinen Namen. Du kannst auch eine Kopie deiner Daten verlangen, der Nutzung widersprechen oder dich bei deiner Datenschutzbehörde beschweren."]
+    ]
+  },
+  "terms": {
+    "title": "Nutzungsbedingungen",
+    "intro": "Diese Bedingungen gelten, wenn du WorldLens nutzt, die Website und die App.",
+    "parts": [
+      ["Was WorldLens ist", "Mit WorldLens erkundest du die Welt auf einem 3D-Globus, öffnest 360°-Panoramen, liest und schreibst Bewertungen und planst Reisen. Das meiste ist kostenlos."],
+      ["Dein Konto", "Verwende eine E-Mail-Adresse, die dir gehört, und gib dein Passwort nicht weiter. Du musst mindestens 16 Jahre alt sein oder die Erlaubnis deiner Eltern haben."],
+      ["Was du veröffentlichst", "Deine Bewertungen, Notizen und Fotos bleiben deine. Du erlaubst uns, sie auf WorldLens zu zeigen, solange sie hier stehen. Schreib über deine eigene Erfahrung. Beleidigungen, Werbung, falsche Behauptungen und kopierte Texte sind nicht erlaubt. Was gegen diese Regeln verstößt, können wir ausblenden oder entfernen. Blenden wir eine Bewertung von dir aus, sagen wir dir Bescheid."],
+      ["Faire Nutzung", "Versuche nicht, in fremde Konten zu kommen, Grenzen zu umgehen, den Dienst zu stören oder den Katalog automatisch zu kopieren. Solche Konten können wir sperren."],
+      ["WorldLens PRO", "Den Preis siehst du vor dem Bezahlen. Polar verkauft das Abo und schickt die Rechnung. Es verlängert sich jeden Monat oder jedes Jahr, bis du kündigst. Kündigen kannst du jederzeit in deinem Konto und behältst PRO bis zum Ende des bezahlten Zeitraums. Dein gesetzliches Widerrufsrecht bleibt bestehen."],
+      ["Vor der Reise prüfen", "Karten, Panoramen, Grenzen, Öffnungszeiten, Bewertungen und Antworten des Assistenten können falsch oder veraltet sein. Prüfe Visa, Sicherheit, Preise und Zeiten bei offiziellen Stellen. Nutze WorldLens nicht zum Navigieren und nicht im Notfall."],
+      ["Karten, Fotos und Daten anderer", "Sie gehören ihren Eigentümern. Namen und Lizenzen stehen neben dem Bild oder unten auf der Seite und gelten, wenn du das Material anderswo verwendest."],
+      ["Änderungen und Ende", "Wir arbeiten weiter an WorldLens und können Funktionen ändern oder beenden. Dein Konto kannst du jederzeit löschen. Das Datum oben zeigt, wann sich diese Bedingungen zuletzt geändert haben."],
+      ["Haftung", "Wir haften für Schäden, die wir vorsätzlich oder grob fahrlässig verursachen, und überall dort, wo das Gesetz keine Begrenzung erlaubt. Sonst haften wir nicht für Verluste durch falsche oder fehlende Angaben oder durch Zeiten, in denen WorldLens nicht erreichbar ist."]
+    ]
+  }
+}

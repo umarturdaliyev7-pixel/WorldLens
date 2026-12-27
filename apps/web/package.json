@@ -1,0 +1,48 @@
+{
+  "name": "@worldlens/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "predev": "node scripts/copy-assets.mjs",
+    "dev": "next dev -p 3100",
+    "prebuild": "node scripts/copy-assets.mjs",
+    "build": "next build",
+    "start": "next start -p 3100",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "node e2e/smoke.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@worldlens/shared": "*",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
+    "d3-geo": "^3.1.2",
+    "next": "16.5.3",
+    "next-intl": "^4.17.5",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "topojson-client": "^3.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/d3-geo": "^3.1.1",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/topojson-client": "^3.1.5",
+    "cesium": "^1.148.1",
+    "daisyui": "^5.8.3",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "flag-icons": "^7.10.0",
+    "playwright-core": "^1.66.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^5.1.2",
+    "world-atlas": "^2.0.2",
+    "world-countries": "^5.1.0"
+  }
+}

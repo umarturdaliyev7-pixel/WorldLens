@@ -1,0 +1,33 @@
+{
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "intro": "Cette page indique quelles données WorldLens conserve sur vous, pourquoi, et ce que vous pouvez faire.",
+    "parts": [
+      ["Votre compte", "Pour un compte, nous conservons votre nom, votre adresse e-mail et votre langue, ainsi que votre pays et votre photo si vous les ajoutez. Le mot de passe n’est enregistré que sous forme de hachage : personne ne peut le lire. Ces données servent à vous connecter, à afficher votre nom à côté de ce que vous publiez et à vous écrire au sujet de votre compte. Si vous vous connectez avec Google, Google nous transmet votre nom et votre adresse e-mail."],
+      ["Ce que vous faites ici", "Avec un compte, nous conservons aussi vos lieux enregistrés, vos plans, notes, collections, avis et signalements, ainsi que les lieux ouverts récemment. Sans compte, les lieux enregistrés et récents restent dans votre navigateur et ne nous parviennent pas. Votre carnet de voyage, avec ses notes et ses photos, n’est montré à personne d’autre. Avant d’enregistrer une photo, nous retirons la position qu’elle contient."],
+      ["Ce que les autres voient", "Les avis apparaissent avec votre nom et votre photo. Toute personne disposant du lien peut ouvrir un plan ou une collection, mais seulement si vous avez activé le partage. Vous seul voyez le reste et, si c’est nécessaire pour vous aider ou vérifier un signalement, notre équipe."],
+      ["Assistant de voyage", "Vos questions et le lieu que vous consultez sont envoyés à Anthropic, l’entreprise dont l’IA, Claude, rédige les réponses. Nous comptons vos questions par jour et supprimons ces chiffres après 60 jours. Nous ne conservons pas la conversation : elle disparaît quand vous fermez la page."],
+      ["Paiements", "Polar vend WorldLens PRO et reçoit vos données de paiement. Nous ne voyons jamais votre numéro de carte. Nous conservons votre formule, sa date de fin, ainsi que la date et le montant de chaque paiement."],
+      ["Services de cartes et de photos", "Les cartes, photos et panoramas viennent directement de la NASA, d’EOX, de Wikimedia et de Panoramax et, à certains endroits, de Mapillary ou de Google. Ces services voient votre adresse IP, comme tout site que vous ouvrez. Pour les routes d’un plan, notre serveur envoie les coordonnées des lieux à Geoapify, sans votre nom."],
+      ["Où les données sont conservées", "Notre base de données fonctionne chez Supabase. L’entreprise qui héberge ce site traite vos requêtes et votre adresse IP pour vous livrer les pages."],
+      ["Cookies et stockage du navigateur", "WorldLens n’utilise que ce qui est nécessaire à son fonctionnement : des cookies pour vous garder connecté et retenir votre langue, et le stockage du navigateur pour le thème, la devise et les lieux enregistrés. Il n’y a ni cookie publicitaire ni cookie de suivi. Les publicités sur WorldLens ne sont pas choisies selon qui vous êtes et ne vous suivent pas."],
+      ["Erreurs et notifications", "Quand quelque chose ne fonctionne pas, la page nous envoie l’erreur et sa propre adresse, sans votre nom. Nous supprimons cela après 60 jours. Si vous autorisez les notifications dans l’application, nous conservons une adresse de votre téléphone, utilisée par Expo, Google et Apple pour les livrer, jusqu’à ce que vous les désactiviez."],
+      ["Vos droits", "Vous pouvez consulter et modifier vos données dans votre compte, et y supprimer le compte à tout moment. Votre nom, votre photo, vos lieux, plans et avis sont alors effacés immédiatement. Seules les traces de paiement restent, sans votre nom. Vous pouvez aussi demander une copie de vos données, vous opposer à leur utilisation ou saisir votre autorité de protection des données."]
+    ]
+  },
+  "terms": {
+    "title": "Conditions d’utilisation",
+    "intro": "Ces conditions s’appliquent quand vous utilisez WorldLens, sur le site comme dans l’application.",
+    "parts": [
+      ["Ce qu’est WorldLens", "WorldLens vous permet d’explorer le monde sur un globe 3D, d’ouvrir des panoramas à 360°, de lire et d’écrire des avis et de préparer des voyages. L’essentiel est gratuit."],
+      ["Votre compte", "Utilisez une adresse e-mail qui vous appartient et gardez votre mot de passe pour vous. Vous devez avoir au moins 16 ans ou l’accord d’un parent."],
+      ["Ce que vous publiez", "Vos avis, notes et photos restent à vous. Vous nous autorisez à les afficher sur WorldLens tant qu’ils s’y trouvent. Parlez de votre propre expérience. Les insultes, la publicité, les affirmations fausses et les textes copiés ne sont pas autorisés. Nous pouvons masquer ou retirer ce qui enfreint ces règles, et nous vous prévenons si nous masquons l’un de vos avis."],
+      ["Usage loyal", "N’essayez pas d’entrer dans le compte d’autrui, de contourner les limites, de perturber le service ou de copier le catalogue automatiquement. Nous pouvons bloquer les comptes concernés."],
+      ["WorldLens PRO", "Vous voyez le prix avant de payer. Polar vend l’abonnement et envoie la facture. Il se renouvelle chaque mois ou chaque année jusqu’à ce que vous le résiliiez. Vous pouvez résilier à tout moment dans votre compte et garder PRO jusqu’à la fin de la période payée. Votre droit légal de rétractation reste inchangé."],
+      ["Vérifiez avant de partir", "Les cartes, panoramas, frontières, horaires, avis et réponses de l’assistant peuvent être inexacts ou dépassés. Vérifiez visas, sécurité, prix et horaires auprès de sources officielles. N’utilisez pas WorldLens pour vous guider ni en cas d’urgence."],
+      ["Cartes, photos et données de tiers", "Elles appartiennent à leurs propriétaires. Les noms et les licences figurent à côté de l’image ou en bas de page, et s’appliquent si vous utilisez ces contenus ailleurs."],
+      ["Modifications et fin", "Nous continuons à faire évoluer WorldLens et pouvons modifier ou arrêter des fonctions. Vous pouvez supprimer votre compte à tout moment. La date en haut indique la dernière modification de ces conditions."],
+      ["Responsabilité", "Nous répondons des dommages causés intentionnellement ou par négligence grave, et chaque fois que la loi interdit toute limite. Dans les autres cas, nous ne répondons pas des pertes dues à des informations inexactes ou manquantes ni aux moments où WorldLens est indisponible."]
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+# What a build of the phone app does not need, or must not leave this computer. apps/mobile/scripts/eas.mjs sends the rest of this folder to Expo.
+node_modules
+.git
+.next
+.expo
+dist
+*.log
+
+# Secrets. The app's own .env holds only public values and is needed for the build.
+.env*
+!apps/mobile/.env
+supabase
+
+docs
+scripts
+apps/web/e2e
+apps/web/public/*
+!apps/web/public/data
+
+# Keys that sign the app
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+apps/mobile/android
+apps/mobile/ios

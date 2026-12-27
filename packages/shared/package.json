@@ -1,0 +1,13 @@
+{
+  "name": "@worldlens/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Rules and data formats that the website and the phone app have in common. No React, no browser and no server code in here.",
+  "exports": { "./*": "./src/*.ts" },
+  "peerDependencies": { "@supabase/supabase-js": "^2.121.0" },
+  "dependencies": {
+    "d3-geo": "^3.1.2",
+    "topojson-client": "^3.1.0"
+  }
+}
