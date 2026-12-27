@@ -1,16 +1,20 @@
-# Builds the Android app and puts the APK on the Releases page.
-# Start it with a tag: git tag app-v0.1.0 && git push origin app-v0.1.0
+# The Android app: build it, try it on virtual phones, publish it.
+#   git tag app-v0.1.1 && git push origin app-v0.1.1           builds, then tries it on the phones below
+#   git tag check-v0.1.1 && git push origin check-v0.1.1       tries the same file again without building
+#   git tag publish-v0.1.1 && git push origin publish-v0.1.1   makes it the download everyone gets
+# Screenshots and results of the phones are on the branch app-check.
 name: Android app
 
 on:
   push:
-    tags: ["app-v*"]
+    tags: ["app-v*", "check-v*", "publish-v*"]
 
 permissions:
   contents: write
 
 jobs:
-  apk:
+  build:
+    if: startsWith(github.ref_name, 'app-v')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -18,6 +22,7 @@ jobs:
       EXPO_PUBLIC_SITE_URL: https://worldlens-mu.vercel.app
       EXPO_PUBLIC_SUPABASE_URL: https://obbqkbypmkooxrckxkwj.supabase.co
       EXPO_PUBLIC_SUPABASE_KEY: sb_publishable_n7hu0A2IlPP3dOfY27GOig_4cnVBzju
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -28,6 +33,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          cache: gradle
+          cache-dependency-path: package-lock.json
       - run: npm ci
       # The app reads the borders that this script takes out of node_modules
       - run: node apps/web/scripts/copy-assets.mjs
@@ -36,19 +43,114 @@ jobs:
         run: npx expo prebuild --platform android --no-install
       - name: Build the APK
         working-directory: apps/mobile/android
-        # The two kinds of processors that phones have; emulators are left out to keep the file small.
+        # arm64-v8a and armeabi-v7a are the processors of phones, x86_64 is the one of the virtual phones.
         run: |
           set -o pipefail
-          if ! ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a 2>&1 | tee build.log; then
+          if ! ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 2>&1 | tee build.log; then
             # Shows the reason on the page of the run
             reason=$(grep -nE -A6 "went wrong|error:|Error:|Unable to resolve" build.log | head -40 | sed "s/%/%25/g" | awk '{printf "%s%%0A", $0}')
             echo "::error title=The APK was not built::$reason"
             exit 1
           fi
-      - name: Publish the APK
+      - name: Leave out what only virtual phones need, and sign
+        run: |
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | grep -E '^[0-9.]+$' | sort -V | tail -1)"
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk WorldLens-test.apk
+          cp WorldLens-test.apk small.apk
+          zip -q -d small.apk 'lib/x86_64/*'
+          "$tools/zipalign" -P 16 -f 4 small.apk aligned.apk
+          # The older kind of signature (v1) helps installers of some brands that look for it
+          "$tools/apksigner" sign --ks apps/mobile/android/app/debug.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android \
+            --min-sdk-version 21 --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out WorldLens.apk aligned.apk
+          "$tools/apksigner" verify --verbose --min-sdk-version 24 WorldLens.apk | head -8
+          "$tools/zipalign" -c -P 16 4 WorldLens.apk
+          "$tools/aapt2" dump badging WorldLens.apk | grep -E "^package|dkVersion|native-code"
+          ls -lh WorldLens*.apk
+      - name: Keep both files
+        run: |
+          version="${GITHUB_REF_NAME#app-v}"
+          gh release delete "$GITHUB_REF_NAME" --yes 2>/dev/null || true
+          gh release create "$GITHUB_REF_NAME" WorldLens.apk WorldLens-test.apk --verify-tag --prerelease --title "WorldLens for Android $version" --notes "Being tried on virtual phones. Not for downloading yet."
+
+  phones:
+    needs: build
+    if: ${{ !cancelled() && (needs.build.result == 'success' || startsWith(github.ref_name, 'check-v')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: android-7.0-small, api: 24, target: default, screen: 480x854, density: 240, ram: 2048M, file: WorldLens-test.apk }
+          - { name: android-8.1-redmi-6-size, api: 27, target: default, screen: 720x1440, density: 320, ram: 3072M, file: WorldLens-test.apk }
+          - { name: android-9, api: 28, target: default, screen: 720x1520, density: 320, ram: 3072M, file: WorldLens-test.apk }
+          # From Android 11 on virtual phones can run the file for real phones, with a translator
+          - { name: android-11-phone-file, api: 30, target: google_apis, screen: 720x1600, density: 300, ram: 4096M, file: WorldLens.apk }
+          - { name: android-13, api: 33, target: google_apis, screen: 1080x2400, density: 440, ram: 4096M, file: WorldLens-test.apk }
+          - { name: android-14-tablet, api: 34, target: google_apis, screen: 1200x1920, density: 240, ram: 4096M, file: WorldLens-test.apk }
+          - { name: android-16, api: 36, target: google_apis, screen: 1080x2340, density: 420, ram: 4096M, file: WorldLens-test.apk }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Take the file
         env:
           GH_TOKEN: ${{ github.token }}
+        run: gh release download "app-v${GITHUB_REF_NAME#*-v}" --pattern "${{ matrix.file }}"
+      - name: Allow the fast mode of virtual phones
         run: |
-          mv apps/mobile/android/app/build/outputs/apk/release/app-release.apk WorldLens.apk
-          ls -lh WorldLens.apk
-          gh release create "$GITHUB_REF_NAME" WorldLens.apk --title "WorldLens for Android ${GITHUB_REF_NAME#app-v}" --notes "Test version. Download WorldLens.apk on an Android phone and open it. Android asks for permission to install apps from the browser."
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install and use the app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          cores: 4
+          ram-size: ${{ matrix.ram }}
+          disk-size: 6G
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: node apps/mobile/e2e/android.mjs ${{ matrix.file }} results/${{ matrix.name }} ${{ matrix.screen }} ${{ matrix.density }}
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: ${{ matrix.name }}
+          path: results
+          if-no-files-found: ignore
+
+  results:
+    needs: phones
+    if: ${{ always() && needs.phones.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          path: results
+          merge-multiple: true
+      - name: Put the screenshots on the branch app-check
+        run: |
+          mkdir -p results && cp -r results /tmp/results
+          git switch --orphan app-check
+          cp -r /tmp/results/. .
+          echo "Results of ${GITHUB_REF_NAME}: ${{ needs.phones.result }}" > README.md
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Phones: ${GITHUB_REF_NAME}"
+          git push -f origin app-check
+
+  publish:
+    if: startsWith(github.ref_name, 'publish-v')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          tag="app-v${GITHUB_REF_NAME#publish-v}"
+          gh release edit "$tag" --prerelease=false --latest --notes "Download WorldLens.apk on a phone with Android 7 or newer and open it. Android asks for permission to install apps from the browser."
+          gh release delete-asset "$tag" WorldLens-test.apk --yes || true
