@@ -4,7 +4,7 @@
 
 WorldLens is a virtual travel platform. Turn a 3D globe, fly down to a place, look around it in 360°, then plan a trip there or write down that you have been. It has a website and an app for Android and iPhone, and both use the same account.
 
-The website works today on a local computer and is not published yet. The app is checked with automated tests in a browser build.
+The website works today on a local computer and is not published yet. The app is checked with automated tests in a browser build and has also been used on a phone.
 
 ## What you can do
 
