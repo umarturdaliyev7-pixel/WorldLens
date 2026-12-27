@@ -1,26 +1,32 @@
 import type { ExpoWebGLRenderingContext } from "expo-gl";
 
 export type GL = ExpoWebGLRenderingContext;
-type Value = number | readonly number[] | Float32Array;
+type Value = number | readonly number[];
 
 /** A compiled pair of shaders with its inputs by name */
 export class Program {
   private program: WebGLProgram;
   private uniforms = new Map<string, WebGLUniformLocation | null>();
   private attributes = new Map<string, number>();
+  private open = new Set<number>();
+  /** What the graphics chip already knows. Telling it again costs as much as telling it something new. */
+  private told = new Map<string, Value>();
 
+  /** `switches` are the names that #ifdef asks for. */
   constructor(
     private gl: GL,
     vertex: string,
     fragment: string,
+    switches: string[] = [],
   ) {
+    const start = switches.map((s) => `#define ${s}\n`).join("") + "precision highp float;\n";
     const program = gl.createProgram()!;
     for (const [type, source] of [
       [gl.VERTEX_SHADER, vertex],
       [gl.FRAGMENT_SHADER, fragment],
     ] as const) {
       const shader = gl.createShader(type)!;
-      gl.shaderSource(shader, "precision highp float;\n" + source);
+      gl.shaderSource(shader, start + source);
       gl.compileShader(shader);
       if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) ?? "shader");
       gl.attachShader(program, shader);
@@ -37,6 +43,9 @@ export class Program {
   /** One number, or a list of 2, 3, 4 or 9 (a matrix, column by column) */
   set(name: string, value: Value) {
     const { gl } = this;
+    const before = this.told.get(name);
+    if (before !== undefined && (before === value || (typeof before !== "number" && typeof value !== "number" && before.every((n, i) => n === value[i])))) return;
+    this.told.set(name, value);
     if (!this.uniforms.has(name)) this.uniforms.set(name, gl.getUniformLocation(this.program, name));
     const at = this.uniforms.get(name);
     if (!at) return;
@@ -61,14 +70,16 @@ export class Program {
       if (!this.attributes.has(name)) this.attributes.set(name, gl.getAttribLocation(this.program, name));
       const at = this.attributes.get(name)!;
       if (at < 0) continue;
-      gl.enableVertexAttribArray(at);
+      if (!this.open.has(at)) gl.enableVertexAttribArray(at);
+      this.open.add(at);
       gl.vertexAttribPointer(at, size, gl.FLOAT, false, stride * 4, offset * 4);
     }
   }
 
   /** Other programs have fewer inputs, and an open one without data stops the drawing on some phones. */
   done() {
-    for (const at of this.attributes.values()) if (at >= 0) this.gl.disableVertexAttribArray(at);
+    for (const at of this.open) this.gl.disableVertexAttribArray(at);
+    this.open.clear();
   }
 }
 

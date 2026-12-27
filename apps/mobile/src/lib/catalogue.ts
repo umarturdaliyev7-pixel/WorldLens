@@ -18,6 +18,7 @@ const files = {
   meta: () => require("@web/src/data/meta.json") as { from: string; to: string },
   cities: () => require("@web/public/data/cities.json") as CityRow[],
   borders: () => require("@web/public/data/borders.json") as BordersFile,
+  plainBorders: () => require("world-atlas/countries-110m.json") as BordersFile,
 };
 /* eslint-enable */
 
@@ -98,7 +99,10 @@ export const useCities = (): City[] => {
   const locale = useLocale();
   return once(`cities:${locale}`, () => citiesIn(files.cities(), locale));
 };
+/** Exact, but it takes a weak phone a moment to read them */
 export const borders = (): Borders => once("borders", () => readBorders(files.borders()));
+/** Enough for the whole Earth, and there at once */
+export const plainBorders = (): Borders => once("plainBorders", () => readBorders(files.plainBorders()));
 
 /** The 30 days the numbers of readers cover */
 export const readershipPeriod = () => {

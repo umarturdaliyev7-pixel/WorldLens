@@ -107,6 +107,16 @@ await step("3-turn", async () => {
   await wait(4);
   return `${await rich(100, 40, "The turned globe is empty")} colours`;
 });
+await step("3-speed", async () => {
+  const [w, h] = (SIZE ?? "1080x1920").split("x").map(Number);
+  sh(`dumpsys gfxinfo ${ID} reset`);
+  const start = Date.now();
+  for (let i = 0; i < 6; i++) sh(`input swipe ${Math.round(w * (i % 2 ? 0.25 : 0.75))} ${Math.round(h * 0.4)} ${Math.round(w * (i % 2 ? 0.75 : 0.25))} ${Math.round(h * 0.4)} 900`);
+  const seconds = (Date.now() - start) / 1000;
+  const frames = Number(sh(`dumpsys gfxinfo ${ID}`).match(/Total frames rendered: (\d+)/)?.[1] ?? 0);
+  if (!frames) throw new Error("The globe did not move");
+  return `${Math.round(frames / seconds)} frames a second (a virtual phone draws without a graphics chip)`;
+});
 await step("4-place", async () => {
   await tap("Search the world");
   type("Registan");
@@ -166,6 +176,26 @@ await step("12-sideways", async () => {
   sh("settings put system user_rotation 0");
   await wait(3);
   await find("Search the world", 40);
+});
+// Android takes the drawing away from an app that is left, and gives it a new one afterwards.
+await step("12-left", async () => {
+  sh("input keyevent 3");
+  await wait(6);
+  sh(`am start -W -n ${ID}/.MainActivity`);
+  await find("Search the world", 40);
+  return `${await rich(150, 60, "The globe is empty after coming back")} colours`;
+});
+// Someone who types the moment the app is there must get an answer, also while the globe still loads.
+await step("13-at-once", async () => {
+  sh(`am force-stop ${ID}`);
+  sh(`am start -W -n ${ID}/.MainActivity`);
+  await tap("Search the world", 90);
+  const start = Date.now();
+  type("Samarkand");
+  await tap("Samarkand", 30, "TextView");
+  const answer = ((Date.now() - start) / 1000).toFixed(1);
+  await find("Show more details", 30); // the panel with the place is open
+  return `the answer took ${answer} s`;
 });
 await step("13-again", async () => {
   sh(`am force-stop ${ID}`);

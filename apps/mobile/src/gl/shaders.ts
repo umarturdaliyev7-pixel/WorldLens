@@ -28,28 +28,61 @@ void main() { light = star.w; gl_Position = onScreen(axes * star.xyz); gl_PointS
 void main() { float r = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(.86, .91, 1., light * smoothstep(1., .2, r)); }`,
 ] as const;
 
-/** A piece of the ground with its day picture, night picture and an extra map on top */
+/**
+ * A piece of the ground. Only the parts that a tile needs are switched on, because reading a picture is what costs a weak graphics chip most:
+ * DAY the smooth picture, DETAIL the sharp one, LIGHTS day and night, EXTRA a map on top, AIR the blue edge that is seen from far away.
+ */
 export const GROUND = [
-  `attribute vec3 p; attribute vec2 uv; uniform vec3 shift; uniform vec3 middle; varying vec2 at; varying vec3 ball; ${PROJECT}
-void main() { at = uv; ball = middle + p; gl_Position = onScreen(axes * p + shift); }`,
-  `varying vec2 at; varying vec3 ball;
+  `attribute vec3 p; attribute vec2 uv; uniform vec3 shift; uniform vec3 middle; varying vec2 at; ${PROJECT}
+#if defined(AIR) || defined(LIGHTS)
+varying vec3 ball;
+#endif
+void main() {
+  at = uv;
+#if defined(AIR) || defined(LIGHTS)
+  ball = middle + p;
+#endif
+  gl_Position = onScreen(axes * p + shift);
+}`,
+  `varying vec2 at;
+#if defined(AIR) || defined(LIGHTS)
+varying vec3 ball;
+#endif
 uniform sampler2D day; uniform sampler2D detail; uniform sampler2D night; uniform sampler2D extra;
 uniform vec3 dayAt; uniform vec3 detailAt; uniform vec3 nightAt; uniform vec3 extraAt; uniform float near;
 uniform vec3 sun; uniform vec3 eye; uniform float live; uniform float dark; uniform float over; uniform float close;
 void main() {
+  float light = 1.;
+#if defined(AIR) || defined(LIGHTS)
   vec3 n = normalize(ball);
-  float light = mix(1., smoothstep(-.1, .16, dot(n, sun)), live) * (1. - dark);
-  vec3 d = texture2D(day, dayAt.xy + at * dayAt.z).rgb;
+#endif
+  vec3 d = vec3(0.);
+#ifdef DAY
+  d = texture2D(day, dayAt.xy + at * dayAt.z).rgb;
   d = mix(vec3(dot(d, vec3(.3, .59, .11))), d, 1.15) * 1.12;
-  d = mix(d, texture2D(detail, detailAt.xy + at * detailAt.z).rgb, near); // bright enough as it is
+#endif
+#ifdef DETAIL
+  vec3 fine = texture2D(detail, detailAt.xy + at * detailAt.z).rgb; // bright enough as it is
+#ifdef DAY
+  d = mix(d, fine, near);
+#else
+  d = fine;
+#endif
+#endif
   vec3 c = d;
-  if (light < 1.) {
-    vec3 lights = texture2D(night, nightAt.xy + at * nightAt.z).rgb * 1.35;
-    c = mix(mix(lights, d * vec3(.34, .42, .6), close), d, light);
-  }
-  if (over > 0.) { vec4 o = texture2D(extra, extraAt.xy + at * extraAt.z); c = mix(c, o.rgb, o.a * over); }
+#ifdef LIGHTS
+  light = mix(1., smoothstep(-.1, .16, dot(n, sun)), live) * (1. - dark);
+  vec3 lights = texture2D(night, nightAt.xy + at * nightAt.z).rgb * 1.35;
+  c = mix(mix(lights, d * vec3(.34, .42, .6), close), d, light);
+#endif
+#ifdef EXTRA
+  vec4 o = texture2D(extra, extraAt.xy + at * extraAt.z);
+  c = mix(c, o.rgb, o.a * over);
+#endif
+#ifdef AIR
   float rim = 1. - max(0., dot(n, normalize(eye - ball)));
   c = mix(c, vec3(.42, .67, 1.), pow(rim, 3.5) * .75 * mix(.3, 1., light));
+#endif
   gl_FragColor = vec4(c, 1.);
 }`,
 ] as const;

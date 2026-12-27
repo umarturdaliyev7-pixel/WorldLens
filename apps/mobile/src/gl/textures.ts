@@ -1,7 +1,7 @@
 import type { LoadPicture } from "./picture";
 import type { GL } from "./program";
 
-interface Entry {
+export interface Entry {
   texture?: WebGLTexture;
   used: number;
   loading: boolean;
@@ -11,6 +11,8 @@ interface Entry {
 
 const AT_ONCE = 6;
 const PER_FRAME = 3;
+/** Milliseconds. Opening a picture keeps the fingers waiting, on a weak phone for 5 of them and more. */
+const TIME = 6;
 const REST = 15000;
 
 /** Map pictures on the graphics chip: loads the wanted ones in their order and drops the ones not seen for longest. */
@@ -20,6 +22,8 @@ export class Textures {
   readonly clear: WebGLTexture;
   loaded = 0;
   failed = 0;
+  /** Changes with every picture that comes or goes */
+  version = 0;
   private entries = new Map<string, Entry>();
   private queue: string[] = [];
   private active = 0;
@@ -31,7 +35,7 @@ export class Textures {
     private gl: GL,
     private load: LoadPicture,
     private changed: () => void,
-    private most = 190,
+    public most = 190,
   ) {
     this.blank = this.onePixel(10, 29, 63, 255);
     this.clear = this.onePixel(0, 0, 0, 0);
@@ -47,11 +51,15 @@ export class Textures {
     return texture;
   }
 
-  get(url: string): WebGLTexture | undefined {
+  get(url: string): Entry | undefined {
     const e = this.entries.get(url);
-    if (!e?.texture) return undefined;
+    return e?.texture ? e : undefined;
+  }
+
+  /** Whoever draws a picture says so, or it is dropped one day. */
+  use(e: Entry): WebGLTexture {
     e.used = this.turn;
-    return e.texture;
+    return e.texture!;
   }
 
   /** The pictures this frame would like to have, the most important first */
@@ -94,11 +102,14 @@ export class Textures {
     }
   }
 
-  /** Called once per frame: hands a few new pictures to the graphics chip, so that no frame takes long. */
-  upload() {
+  /** Called once per frame: hands a few new pictures to the graphics chip, so that no frame takes long. While something moves, one at most. */
+  upload(moving: boolean) {
     const { gl } = this;
     this.turn++;
-    for (const { url, source } of this.arrived.splice(0, PER_FRAME)) {
+    if (!this.arrived.length) return;
+    const start = performance.now();
+    for (let done = 0; this.arrived.length && done < (moving ? 1 : PER_FRAME) && performance.now() - start < TIME; done++) {
+      const { url, source } = this.arrived.shift()!;
       const e = this.entries.get(url);
       if (!e) continue;
       e.loading = false;
@@ -121,8 +132,10 @@ export class Textures {
       e.texture = texture;
       e.used = this.turn;
       this.loaded++;
+      this.version++;
     }
     this.tidy();
+    if (this.arrived.length) this.changed();
   }
 
   private tidy() {
@@ -133,6 +146,7 @@ export class Textures {
       if (e.used === this.turn) return;
       this.gl.deleteTexture(e.texture!);
       this.entries.delete(url);
+      this.version++;
     }
   }
 

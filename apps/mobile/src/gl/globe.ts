@@ -1,10 +1,10 @@
-import { Strips } from "./lines";
+import { Regions, Strips } from "./lines";
 import { clamp, EARTH, HOME_HEIGHT, onBall, project, RAD, sunAt, unproject, viewOf, wrap, type Camera, type Vec, type View } from "./math";
 import type { LoadPicture } from "./picture";
 import { buffer, Program, type GL } from "./program";
 import { DOT, GROUND, LINE, SKY, STARS } from "./shaders";
-import { Textures } from "./textures";
-import { netOf, netPoints, parentOf, tileKey, visibleTiles, windowIn, type Tile } from "./tiles";
+import { Textures, type Entry } from "./textures";
+import { addressOf, netOf, netPoints, parentOf, tileKey, visibleTiles, windowIn, type Tile } from "./tiles";
 
 export type MapLayer = "satellite" | "daynight" | "night";
 
@@ -26,12 +26,16 @@ export interface GlobeOptions {
   reducedMotion: boolean;
   /** Pixels of the drawing for one point of the layout */
   density: number;
+  /** 0 for a strong phone, up to 2 for a weak one: fewer and bigger pictures of the ground */
+  ease: number;
   load: LoadPicture;
   /** false until the first pictures are there; "offline" when none could be loaded */
   onState(state: "ready" | "offline"): void;
   onMove(): void;
   /** The camera stands still: time to write the names. */
   onRest(): void;
+  /** Milliseconds that a frame takes while something moves, told every now and then */
+  onPace(milliseconds: number): void;
 }
 
 const gibs = (id: string) => `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${id}/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpg`;
@@ -57,9 +61,19 @@ const MOST_LAT = 86 * RAD;
 const FAMOUS = 60;
 const NEARBY = 7e6 / EARTH;
 
-const urlOf = (template: string, t: Tile) => template.replace("{z}", String(t.z)).replace("{y}", String(t.y)).replace("{x}", String(t.x));
-const dayUrl = (t: Tile) => urlOf(DAY, t);
-const detailUrl = (t: Tile) => urlOf(DETAIL, t);
+/** So many pictures stay with the graphics chip, for a strong phone, a weaker and a weak one. Each takes 1.4 MB. */
+const PICTURES = [190, 120, 80];
+/** From here on the detailed borders are drawn, above it the plain ones. */
+const FINE_BELOW = 1.1;
+/** Lower than this the blue edge of the Earth is not in the picture. */
+const AIR_ABOVE = 0.12;
+/** While the camera moves, new pictures are asked for this often. */
+const ASK_EVERY = 120;
+/** The camera counts as standing still after so many milliseconds. */
+const REST_AFTER = 130;
+/** So many frames are measured before anyone hears about the pace. */
+const PACE_OF = 40;
+
 const upTo = (t: Tile, level: number): Tile => {
   let up = t;
   while (up.z > level) up = parentOf(up);
@@ -68,12 +82,34 @@ const upTo = (t: Tile, level: number): Tile => {
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const color = (hex: string, a = 1): [number, number, number, number] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).concat(a) as [number, number, number, number];
 
+/** The sharpest picture there is for a tile, and the part of it to use */
+interface Found {
+  version: number;
+  entry: Entry | null;
+  part: [number, number, number];
+}
+
 interface Net {
   corners: WebGLBuffer;
   middle: Vec;
   steps: number;
   rows: number;
   used: number;
+  found: Map<string, Found>;
+}
+
+/** What the shader of the ground can do, see shaders.ts */
+const SWITCHES = ["DAY", "DETAIL", "LIGHTS", "EXTRA", "AIR"];
+const [WITH_DAY, WITH_DETAIL, WITH_LIGHTS, WITH_EXTRA, WITH_AIR] = [1, 2, 4, 8, 16];
+
+const NOTHING: Found = { version: 0, entry: null, part: [0, 0, 1] };
+
+interface Piece {
+  net: Net;
+  day: Found | null;
+  detail: Found | null;
+  night: Found | null;
+  extra: Found | null;
 }
 
 /** Longitudes as they are, latitude and height in between: the way of a flight */
@@ -84,6 +120,8 @@ interface Flight {
   climb: number;
   start: number;
   time: number;
+  /** The ground at the end of the way */
+  tiles?: Tile[];
 }
 
 /**
@@ -105,20 +143,31 @@ export class Globe {
   private closed = false;
   private state: "ready" | "offline" | null = null;
 
-  private programs: Record<"sky" | "stars" | "ground" | "line" | "dot", Program>;
+  private programs: Record<"sky" | "stars" | "line" | "dot", Program>;
+  private grounds = new Map<number, Program>();
+  /** The pictures that the graphics chip has at hand, by their place */
+  private bound: (WebGLTexture | null)[] = [];
   private textures: Textures;
   private nets = new Map<string, Net>();
   private orders = new Map<string, { buffer: WebGLBuffer; count: number }>();
   private screen: WebGLBuffer;
   private stars: { buffer: WebGLBuffer; count: number };
   private borders: Strips;
+  private fine: Regions;
   private outline: Strips;
   private marks: Mark[] = [];
   private markPoints: Vec[] = [];
   private markBuffer: WebGLBuffer | null = null;
   private pin: { buffer: WebGLBuffer; at: Vec } | null = null;
   private overlay: Overlay | null = null;
+  private rings: readonly (readonly number[])[][] = [];
+  private pinned: { lat: number; lng: number } | null = null;
   private turn = 0;
+  private movedAt = 0;
+  private askedAt = 0;
+  private resting?: ReturnType<typeof setTimeout>;
+  private before = 0;
+  private times: number[] = [];
   private clock: ReturnType<typeof setInterval>;
   private late: ReturnType<typeof setTimeout>;
 
@@ -127,11 +176,12 @@ export class Globe {
     private options: GlobeOptions,
   ) {
     const program = (source: readonly [string, string]) => new Program(gl, source[0], source[1]);
-    this.programs = { sky: program(SKY), stars: program(STARS), ground: program(GROUND), line: program(LINE), dot: program(DOT) };
-    this.textures = new Textures(gl, options.load, () => this.render());
+    this.programs = { sky: program(SKY), stars: program(STARS), line: program(LINE), dot: program(DOT) };
+    this.textures = new Textures(gl, options.load, () => this.render(), PICTURES[options.ease]);
     this.screen = buffer(gl, new Float32Array([-1, -1, 3, -1, -1, 3]));
     this.stars = starField(gl, 420);
     this.borders = new Strips(gl);
+    this.fine = new Regions(gl);
     this.outline = new Strips(gl);
     gl.disable(gl.DEPTH_TEST);
     gl.cullFace(gl.BACK);
@@ -139,6 +189,8 @@ export class Globe {
     this.clock = setInterval(() => this.render(), 60000); // moves the line between day and night
     this.late = setTimeout(() => this.tell(), 9000); // a slow connection must not hide the map forever
     this.home(false);
+    // The usual ones now. Made during a flight, they would stop it for a moment.
+    for (const switches of [WITH_DAY, WITH_DAY | WITH_AIR, WITH_DAY | WITH_DETAIL, WITH_DAY | WITH_DETAIL | WITH_AIR, WITH_DETAIL, WITH_DETAIL | WITH_AIR]) this.ground(switches);
   }
 
   // ---------- What the screen asks for ----------
@@ -147,6 +199,25 @@ export class Globe {
     this.size = { width: Math.max(1, width), height: Math.max(1, height) };
     this.gl.viewport(0, 0, this.size.width, this.size.height);
     this.render();
+  }
+
+  /** A weaker phone gets a smaller drawing and fewer pictures. */
+  setQuality(density: number, ease: number) {
+    this.lift *= density / this.options.density;
+    this.liftTo *= density / this.options.density;
+    Object.assign(this.options, { density, ease });
+    this.textures.most = PICTURES[ease];
+    this.times = [];
+    this.render();
+  }
+
+  /** Goes on where another one ended: Android takes the graphics away from an app in the background. */
+  takeOver(old: Globe) {
+    this.camera = { ...old.camera };
+    this.flight = null;
+    [this.lift, this.liftTo] = [old.lift, old.liftTo].map((l) => (l * this.options.density) / old.options.density);
+    this.setOutline(old.rings);
+    if (old.pinned) this.setPin(old.pinned);
   }
 
   /** Moves the middle of the picture up, away from a panel at the bottom. In points of the layout. */
@@ -166,13 +237,21 @@ export class Globe {
     this.render();
   }
 
+  /** Plain ones for the view from space */
   setBorders(lines: readonly (readonly number[])[][]) {
     this.borders.set(lines);
     this.render();
   }
 
+  /** Detailed ones for the view from nearby */
+  setFineBorders(lines: readonly (readonly number[])[][]) {
+    this.fine.set(lines);
+    this.render();
+  }
+
   /** The country that is chosen, as its rings */
   setOutline(rings: readonly (readonly number[])[][]) {
+    this.rings = rings;
     this.outline.set(rings);
     this.render();
   }
@@ -191,6 +270,7 @@ export class Globe {
     const { gl } = this;
     if (this.pin) gl.deleteBuffer(this.pin.buffer);
     this.pin = null;
+    this.pinned = at;
     if (at) {
       const p = onBall(at.lat * RAD, at.lng * RAD);
       this.pin = { at: p, buffer: buffer(gl, new Float32Array(p)) };
@@ -203,6 +283,11 @@ export class Globe {
   /** Metres above the ground */
   get height() {
     return this.camera.height * EARTH;
+  }
+
+  /** Nothing has moved for a moment: time for work that would be felt. */
+  get still() {
+    return !this.flight && !this.moving && Date.now() - this.movedAt > 400;
   }
 
   get centre() {
@@ -384,26 +469,38 @@ export class Globe {
     if (this.closed) return;
     const { gl, options, textures } = this;
     const more = this.step(now);
-    const stand = [this.camera.lat, this.camera.lng, this.camera.height, this.lift, this.size.width, this.size.height].join();
-    const moved = stand !== this.stand;
-    this.stand = stand;
-    this.view = viewOf(this.camera, this.size.width, this.size.height, this.lift);
+    const { camera, size, stand } = this;
+    const at = [camera.lat, camera.lng, camera.height, this.lift, size.width, size.height];
+    const moved = at.some((n, i) => n !== stand[i]);
+    this.stand = at;
+    this.view = viewOf(camera, size.width, size.height, this.lift);
     this.turn++;
-    textures.upload();
+    this.measure(now, moved);
+    textures.upload(moved);
 
     const { view } = this;
-    const pixels = clamp(options.density * 150, 256, 460);
+    const pixels = clamp(options.density * 150, 256, 460) * (1 + options.ease * 0.15);
     const base = visibleTiles(view, BASE, 1);
     const sharp = visibleTiles(view, DEEPEST, pixels).filter((t) => t.z > BASE);
-    // On a long flight the pictures of its end are asked for at once: those on the way would come too late anyway.
-    const goal = this.flight && this.flight.time > 600 ? this.flight.to : null;
-    if (goal) this.ask(base, visibleTiles(viewOf(goal, this.size.width, this.size.height, this.lift), DEEPEST, pixels).filter((t) => t.z > BASE), goal.height);
-    else this.ask(base, sharp);
+    if (moved && now - this.askedAt < ASK_EVERY) this.render(); // asked for a little later, also when the finger stops now
+    else {
+      this.askedAt = now;
+      // On a long flight the pictures of its end are asked for at once: those on the way would come too late anyway.
+      const goal = this.flight && this.flight.time > 600 ? this.flight : null;
+      if (goal) this.ask(base, (goal.tiles ??= visibleTiles(viewOf(goal.to, size.width, size.height, this.lift), DEEPEST, pixels).filter((t) => t.z > BASE)), goal.to.height);
+      else this.ask(base, sharp);
+    }
 
     gl.clearColor(0.012, 0.031, 0.086, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     this.drawSpace();
-    this.drawGround([...base, ...sharp]);
+    this.bound = [];
+    // Sharp pieces hide the coarse ones under them. Those only fill the hair-thin gaps between two sizes, which nobody sees while the Earth turns.
+    if (moved) {
+      const hidden = new Set(sharp.map((t) => upTo(t, BASE)));
+      this.drawGround(base.filter((t) => !hidden.has(t)));
+    } else this.drawGround(base);
+    this.drawGround(sharp);
     this.drawLines();
     this.drawMarks();
     gl.endFrameEXP?.();
@@ -412,17 +509,37 @@ export class Globe {
     if (moved) {
       if (!this.moving) options.onMove();
       this.moving = true;
-    }
-    if (more) return this.render();
-    this.last = 0;
-    if (this.moving) {
-      this.moving = false;
-      options.onRest();
+      this.movedAt = Date.now();
+      this.restLater();
     }
     if (!this.state && (textures.loaded >= base.length || !textures.busy)) this.tell();
+    if (more || moved) return this.render(); // the frame after the last movement fills the gaps again
+    this.last = 0;
   };
   /** The camera and the size of the last drawing */
-  private stand = "";
+  private stand: number[] = [];
+
+  /** A finger that stops for an instant is still moving: the names are written once, not with every frame. */
+  private restLater() {
+    this.resting ??= setTimeout(() => {
+      this.resting = undefined;
+      if (this.closed || !this.moving) return;
+      if (this.flight || this.speed.x || this.speed.y || Date.now() - this.movedAt < REST_AFTER) return this.restLater();
+      this.moving = false;
+      this.options.onRest();
+    }, REST_AFTER);
+  }
+
+  private measure(now: number, moved: boolean) {
+    const time = now - this.before;
+    this.before = now;
+    if (!moved || time > 250) return; // the first frame after a rest says nothing
+    this.times.push(time);
+    if (this.times.length < PACE_OF) return;
+    const sorted = this.times.sort((a, b) => a - b);
+    this.times = [];
+    this.options.onPace(sorted[PACE_OF >> 1]);
+  }
 
   private tell() {
     if (this.closed) return;
@@ -445,10 +562,10 @@ export class Globe {
     const close = this.below(LIGHTS_ABOVE, NO_LIGHTS, height);
     const urls: string[] = [];
     const wish = (t: Tile) => {
-      if (layer !== "night" && (near < 1 || t.z === BASE)) urls.push(dayUrl(upTo(t, DAY_DEEPEST)));
-      if (layer === "night" ? close : near) urls.push(detailUrl(t));
-      if (layer !== "satellite" && close < 1) urls.push(urlOf(NIGHT, upTo(t, 8)));
-      if (this.overlay) urls.push(urlOf(this.overlay.url, upTo(t, this.overlay.maxLevel)));
+      if (layer !== "night" && (near < 1 || t.z === BASE)) urls.push(addressOf(DAY, upTo(t, DAY_DEEPEST)));
+      if (layer === "night" ? close : near) urls.push(addressOf(DETAIL, t));
+      if (layer !== "satellite" && close < 1) urls.push(addressOf(NIGHT, upTo(t, 8)));
+      if (this.overlay) urls.push(addressOf(this.overlay.url, upTo(t, this.overlay.maxLevel)));
     };
     base.forEach(wish);
     for (const t of sharp) if (t.z > BASE + 3) wish(upTo(t, t.z - 3));
@@ -456,12 +573,16 @@ export class Globe {
     this.textures.want(urls);
   }
 
-  /** The sharpest picture there is for a tile, and the part of it to use */
-  private picture(t: Tile, url: (t: Tile) => string, deepest: number, none: WebGLTexture): [WebGLTexture, [number, number, number]] {
+  private picture(t: Tile, net: Net, template: string, deepest: number): Found {
+    const { textures } = this;
+    let found = net.found.get(template);
+    if (found?.version === textures.version) return found;
     for (let from = upTo(t, deepest); ; from = parentOf(from)) {
-      const texture = this.textures.get(url(from));
-      if (texture) return [texture, windowIn(from, t)];
-      if (!from.z) return [none, [0, 0, 1]];
+      const entry = textures.get(addressOf(template, from)) ?? null;
+      if (!entry && from.z) continue;
+      found = { version: textures.version, entry, part: entry ? windowIn(from, t) : [0, 0, 1] };
+      net.found.set(template, found);
+      return found;
     }
   }
 
@@ -470,7 +591,7 @@ export class Globe {
     let net = this.nets.get(key);
     if (!net) {
       const { middle, points, rows } = netPoints(t);
-      net = { corners: buffer(this.gl, points), middle, steps: netOf(t.z), rows, used: 0 };
+      net = { corners: buffer(this.gl, points), middle, steps: netOf(t.z), rows, used: 0, found: new Map() };
       this.nets.set(key, net);
     }
     net.used = this.turn;
@@ -531,49 +652,84 @@ export class Globe {
     stars.done();
   }
 
+  /** The shader with just these switches */
+  private ground(switches: number): Program {
+    let p = this.grounds.get(switches);
+    if (!p) {
+      p = new Program(this.gl, GROUND[0], GROUND[1], SWITCHES.filter((_, i) => switches & (1 << i)));
+      p.use();
+      ["day", "night", "extra", "detail"].forEach((name, unit) => p!.sampler(name, unit));
+      this.grounds.set(switches, p);
+    }
+    return p;
+  }
+
+  private bind(unit: number, texture: WebGLTexture) {
+    if (this.bound[unit] === texture) return;
+    this.bound[unit] = texture;
+    this.gl.activeTexture(this.gl.TEXTURE0 + unit);
+    this.gl.bindTexture(this.gl.TEXTURE_2D, texture);
+  }
+
   private drawGround(tiles: Tile[]) {
     const { gl, view, overlay, textures } = this;
-    const { ground } = this.programs;
     const { layer } = this.options;
-    gl.enable(gl.CULL_FACE);
-    gl.disable(gl.BLEND);
-    this.common(ground);
-    ground.sampler("day", 0);
-    ground.sampler("night", 1);
-    ground.sampler("extra", 2);
-    ground.sampler("detail", 3);
     const near = this.below(DETAIL_BELOW, DETAIL_ONLY);
     const close = this.below(LIGHTS_ABOVE, NO_LIGHTS);
-    ground.set("close", close);
-    ground.set("sun", sunAt(new Date()));
-    ground.set("live", layer === "daynight" ? 1 : 0);
-    ground.set("dark", layer === "night" ? 1 : 0);
-    ground.set("over", overlay ? (overlay.solid ? 1 : 0.85) : 0);
-    const bind = (unit: number, name: string, [texture, part]: [WebGLTexture, [number, number, number]]) => {
-      gl.activeTexture(gl.TEXTURE0 + unit);
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      ground.set(name, part);
-    };
-    const none: [WebGLTexture, [number, number, number]] = [textures.blank, [0, 0, 1]];
+    const sharpness = layer === "night" ? close : near;
+    const always = (layer === "satellite" ? 0 : WITH_LIGHTS) | (overlay ? WITH_EXTRA : 0) | (this.camera.height > AIR_ABOVE ? WITH_AIR : 0);
+
+    // Pieces that need the same shader go together.
+    const groups = new Map<number, Piece[]>();
     for (const t of tiles) {
       const net = this.net(t);
-      const order = this.order(net.steps, net.rows);
-      const d: Vec = [net.middle[0] - view.at[0], net.middle[1] - view.at[1], net.middle[2] - view.at[2]];
-      ground.set("middle", net.middle);
-      ground.set("shift", [view.east, view.north, view.up].map((axis) => d[0] * axis[0] + d[1] * axis[1] + d[2] * axis[2]));
-      bind(0, "dayAt", layer === "night" ? none : this.picture(t, dayUrl, DAY_DEEPEST, textures.blank));
-      const detail = (layer === "night" ? close : near) ? this.picture(t, detailUrl, DEEPEST, textures.blank) : none;
-      bind(3, "detailAt", detail);
-      ground.set("near", detail[0] === textures.blank ? 0 : near);
-      bind(1, "nightAt", layer === "satellite" ? none : this.picture(t, (from) => urlOf(NIGHT, from), 8, textures.blank));
-      bind(2, "extraAt", overlay ? this.picture(t, (from) => urlOf(overlay.url, from), overlay.maxLevel, textures.clear) : none);
-      gl.bindBuffer(gl.ARRAY_BUFFER, net.corners);
-      ground.read(5, ["p", 3, 0], ["uv", 2, 3]);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, order.buffer);
-      gl.drawElements(gl.TRIANGLES, order.count, gl.UNSIGNED_SHORT, 0);
+      let detail = sharpness ? this.picture(t, net, DETAIL, DEEPEST) : null;
+      if (!detail?.entry) detail = null;
+      const day = detail && near === 1 && layer !== "night" ? null : layer === "night" ? NOTHING : this.picture(t, net, DAY, DAY_DEEPEST);
+      const switches = always | (day ? WITH_DAY : 0) | (detail ? WITH_DETAIL : 0);
+      const piece: Piece = { net, day, detail, night: layer === "satellite" ? null : this.picture(t, net, NIGHT, 8), extra: overlay ? this.picture(t, net, overlay.url, overlay.maxLevel) : null };
+      const group = groups.get(switches);
+      if (group) group.push(piece);
+      else groups.set(switches, [piece]);
     }
-    ground.done();
-    gl.activeTexture(gl.TEXTURE0);
+
+    gl.enable(gl.CULL_FACE);
+    gl.disable(gl.BLEND);
+    for (const [switches, pieces] of groups) {
+      const p = this.ground(switches);
+      this.common(p);
+      if (switches & WITH_LIGHTS) {
+        p.set("close", close);
+        p.set("sun", sunAt(new Date()));
+        p.set("live", layer === "daynight" ? 1 : 0);
+        p.set("dark", layer === "night" ? 1 : 0);
+      }
+      if (overlay) p.set("over", overlay.solid ? 1 : 0.85);
+      if (switches & WITH_DETAIL) p.set("near", near);
+      const show = (unit: number, name: string, found: Found | null, none: WebGLTexture) => {
+        if (!found) return;
+        this.bind(unit, found.entry ? textures.use(found.entry) : none);
+        p.set(name, found.part);
+      };
+      let order: { buffer: WebGLBuffer; count: number } | null = null;
+      for (const { net, day, detail, night, extra } of pieces) {
+        const next = this.order(net.steps, net.rows);
+        const [x, y, z] = [net.middle[0] - view.at[0], net.middle[1] - view.at[1], net.middle[2] - view.at[2]];
+        const { east, north, up } = view;
+        if (switches & (WITH_AIR | WITH_LIGHTS)) p.set("middle", net.middle);
+        p.set("shift", [x * east[0] + y * east[1] + z * east[2], x * north[0] + y * north[1] + z * north[2], x * up[0] + y * up[1] + z * up[2]]);
+        show(0, "dayAt", day, textures.blank);
+        show(3, "detailAt", detail, textures.blank);
+        show(1, "nightAt", night, textures.blank);
+        show(2, "extraAt", extra, textures.clear);
+        gl.bindBuffer(gl.ARRAY_BUFFER, net.corners);
+        p.read(5, ["p", 3, 0], ["uv", 2, 3]);
+        if (next !== order) gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, next.buffer);
+        order = next;
+        gl.drawElements(gl.TRIANGLES, next.count, gl.UNSIGNED_SHORT, 0);
+      }
+      p.done();
+    }
   }
 
   private drawLines() {
@@ -586,7 +742,11 @@ export class Globe {
     this.common(line);
     line.set("thick", thick(0.8));
     line.set("color", color("#dbe8ff", this.camera.height > 1.5 ? 0.38 : 0.5));
-    this.borders.draw(line);
+    const fine = this.camera.height < FINE_BELOW && !this.fine.empty;
+    const parts = fine ? this.fine.ready(view) : null;
+    if (fine && !parts) this.render();
+    if (parts) this.fine.drawParts(line, parts);
+    else this.borders.draw(line);
     line.set("thick", thick(2.2));
     line.set("color", color("#ffcb7d"));
     this.outline.draw(line);
@@ -630,6 +790,7 @@ export class Globe {
     cancelAnimationFrame(this.frame);
     clearInterval(this.clock);
     clearTimeout(this.late);
+    clearTimeout(this.resting);
     this.textures.close();
   }
 }

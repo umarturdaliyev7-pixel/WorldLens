@@ -7,7 +7,7 @@ export interface Tile {
   y: number;
 }
 export const tileKey = (t: Tile) => `${t.z}/${t.x}/${t.y}`;
-export const parentOf = (t: Tile): Tile => ({ z: t.z - 1, x: t.x >> 1, y: t.y >> 1 });
+export const parentOf = (t: Tile): Tile => (t instanceof Kept && t.up) || { z: t.z - 1, x: t.x >> 1, y: t.y >> 1 };
 
 interface Shape {
   /** Middle of the tile on the ball */
@@ -17,51 +17,87 @@ interface Shape {
   /** Width in the middle, in radii */
   width: number;
 }
-const shapes = new Map<string, Shape>();
 function shapeOf(t: Tile): Shape {
-  const key = tileKey(t);
-  let s = shapes.get(key);
-  if (!s) {
-    const n = 2 ** t.z;
-    const lng = (x: number) => (x / n - 0.5) * 2 * Math.PI;
-    const lat = mercatorLat((t.y + 0.5) / n);
-    const middle = onBall(lat, lng(t.x + 0.5));
-    const corners = [0, 1].flatMap((dy) => [0, 0.5, 1].map((dx) => onBall(mercatorLat((t.y + dy) / n), lng(t.x + dx))));
-    s = { middle, reach: Math.max(...corners.map((c) => Math.hypot(c[0] - middle[0], c[1] - middle[1], c[2] - middle[2]))), width: (2 * Math.PI * Math.cos(lat)) / n };
-    if (shapes.size > 4000) shapes.clear();
-    shapes.set(key, s);
+  if (t instanceof Kept && t.shape) return t.shape;
+  const n = 2 ** t.z;
+  const lng = (x: number) => (x / n - 0.5) * 2 * Math.PI;
+  const lat = mercatorLat((t.y + 0.5) / n);
+  const middle = onBall(lat, lng(t.x + 0.5));
+  const corners = [0, 1].flatMap((dy) => [0, 0.5, 1].map((dx) => onBall(mercatorLat((t.y + dy) / n), lng(t.x + dx))));
+  const shape = { middle, reach: Math.max(...corners.map((c) => Math.hypot(c[0] - middle[0], c[1] - middle[1], c[2] - middle[2]))), width: (2 * Math.PI * Math.cos(lat)) / n };
+  if (t instanceof Kept) t.shape = shape;
+  return shape;
+}
+
+/** Every frame looks at hundreds of tiles. They are made once and used again, with what was worked out about them. */
+class Kept implements Tile {
+  shape?: Shape;
+  addresses = new Map<string, string>();
+  private inside?: Kept[];
+
+  constructor(
+    readonly z: number,
+    readonly x: number,
+    readonly y: number,
+    readonly up?: Kept,
+  ) {
+    kept++;
   }
-  return s;
+
+  get parts(): Kept[] {
+    return (this.inside ??= [0, 1, 2, 3].map((i) => new Kept(this.z + 1, this.x * 2 + (i & 1), this.y * 2 + (i >> 1), this)));
+  }
+}
+let kept = 0;
+let earth = new Kept(0, 0, 0);
+
+/** Where the picture of a tile is. {z}, {x} and {y} stand in the template. */
+export function addressOf(template: string, t: Tile): string {
+  const known = t instanceof Kept ? t.addresses.get(template) : undefined;
+  if (known) return known;
+  const address = template.replace("{z}", String(t.z)).replace("{y}", String(t.y)).replace("{x}", String(t.x));
+  if (t instanceof Kept) t.addresses.set(template, address);
+  return address;
+}
+
+/** Tells whether a part of the ball with this middle and reach can be on the screen. */
+export function sightOf(v: View) {
+  const horizon = Math.acos(1 / dot(v.at, v.up));
+  // Slopes of the four sides of the picture. It is lifted when something covers the bottom.
+  const side = v.width / 2 / v.focal;
+  const top = (v.height / 2 - v.lift) / v.focal;
+  const bottom = (v.height / 2 + v.lift) / v.focal;
+  const [sideways, upwards, downwards] = [side, top, bottom].map((slope) => Math.hypot(1, slope));
+  return (middle: Vec, reach: number) => {
+    if (Math.acos(clamp(dot(middle, v.up), -1, 1)) - 2 * Math.asin(Math.min(1, reach / 2)) > horizon) return false;
+    const [dx, dy, dz] = [middle[0] - v.at[0], middle[1] - v.at[1], middle[2] - v.at[2]];
+    const x = dx * v.east[0] + dy * v.east[1] + dz * v.east[2];
+    const y = dx * v.north[0] + dy * v.north[1] + dz * v.north[2];
+    const depth = -(dx * v.up[0] + dy * v.up[1] + dz * v.up[2]);
+    return Math.abs(x) - depth * side <= reach * sideways && y - depth * top <= reach * upwards && -y - depth * bottom <= reach * downwards;
+  };
 }
 
 /** The tiles that make up the picture, each about `size` pixels wide on the screen. The most important come first. */
 export function visibleTiles(v: View, maxZoom: number, size: number): Tile[] {
   const found: { tile: Tile; far: number }[] = [];
-  const far = dot(v.at, v.up);
-  const horizon = Math.acos(1 / far);
-  // Slopes of the four sides of the picture. It is lifted when something covers the bottom.
-  const side = v.width / 2 / v.focal;
-  const top = (v.height / 2 - v.lift) / v.focal;
-  const bottom = (v.height / 2 + v.lift) / v.focal;
-  const outside = (along: number, depth: number, slope: number, reach: number) => along - depth * slope > reach * Math.hypot(1, slope);
-
-  const visit = (t: Tile) => {
+  const inSight = sightOf(v);
+  const visit = (t: Kept) => {
     const { middle, reach, width } = shapeOf(t);
-    const d: Vec = [middle[0] - v.at[0], middle[1] - v.at[1], middle[2] - v.at[2]];
-    const away = Math.hypot(...d);
-    if (t.z > 1) {
-      const angle = Math.acos(clamp(dot(middle, v.up), -1, 1));
-      if (angle - 2 * Math.asin(Math.min(1, reach / 2)) > horizon) return;
-      const [x, y, depth] = [dot(d, v.east), dot(d, v.north), -dot(d, v.up)];
-      if (outside(x, depth, side, reach) || outside(-x, depth, side, reach) || outside(y, depth, top, reach) || outside(-y, depth, bottom, reach)) return;
-    }
+    if (t.z > 1 && !inSight(middle, reach)) return;
+    const [dx, dy, dz] = [middle[0] - v.at[0], middle[1] - v.at[1], middle[2] - v.at[2]];
+    const away = Math.sqrt(dx * dx + dy * dy + dz * dz);
     // Seen from the side, a tile covers fewer pixels.
-    const facing = clamp(-dot(d, middle) / away, 0, 1);
+    const facing = clamp(-(dx * middle[0] + dy * middle[1] + dz * middle[2]) / away, 0, 1);
     const pixels = (width / Math.max(1e-6, away - reach * 0.6)) * v.focal * (0.4 + 0.6 * facing);
-    if (t.z < maxZoom && (t.z < 2 || pixels > size)) for (const dy of [0, 1]) for (const dx of [0, 1]) visit({ z: t.z + 1, x: t.x * 2 + dx, y: t.y * 2 + dy });
+    if (t.z < maxZoom && (t.z < 2 || pixels > size)) for (const part of t.parts) visit(part);
     else found.push({ tile: t, far: away });
   };
-  visit({ z: 0, x: 0, y: 0 });
+  if (kept > 12000) {
+    kept = 0;
+    earth = new Kept(0, 0, 0); // after a long journey: begin with an empty map
+  }
+  visit(earth);
   return found.sort((a, b) => a.far - b.far).map((f) => f.tile);
 }
 
